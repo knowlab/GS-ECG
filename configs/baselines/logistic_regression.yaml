@@ -1,0 +1,12 @@
+# Logistic Regression tabular-only baseline
+# Run via: python scripts/train_tabular.py --model tabular_logistic_regression \
+#           --data-dir split_outputs --output-dir runs/mimic/baselines/tabular_lr_seed2026 \
+#           --logistic-c 1.0 --logistic-max-iter 1000 \
+#           --train-subsample-frac 0.9 --seed 2026
+#
+# Locked hyperparameters (from old MIMIC-SHD locked_best_baselines p3):
+#   --logistic-c 1.0          (C=1/lambda; balanced class weights)
+#   --logistic-max-iter 1000
+#
+# Multi-seed variance: --train-subsample-frac 0.9 draws a different 90% of
+# training data per seed, producing non-zero std across runs.

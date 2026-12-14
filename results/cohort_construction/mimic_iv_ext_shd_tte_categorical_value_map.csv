@@ -1,0 +1,70 @@
+field,value,n_tte_E2,v2_state,v2_binary,v1_binary,changed
+aortic_stenosis,<missing>,126756,unk,0,0,0
+aortic_stenosis,Mild (>1.5cm2),6257,neg,0,0,0
+aortic_stenosis,Mod (1.0-1.5cm2),4005,pos,1,0,1
+aortic_stenosis,Severe (<1.0cm2),3821,pos,1,1,0
+aortic_stenosis,Minimal,2649,neg,0,0,0
+aortic_stenosis,"None, incr vel high output",851,neg,0,0,0
+aortic_stenosis,"None, incr grad from AR/stroke vol",446,neg,0,0,0
+aortic_stenosis,Cannot exclude,373,unk,0,0,0
+aortic_stenosis,Present - not quantified,372,unk,0,0,0
+aortic_stenosis,Very severe (>5m/s;>60mmHg),213,pos,1,1,0
+aortic_stenosis,Severe (<0.6cm2/m2),185,pos,1,1,0
+aortic_stenosis,Mod to severe (0.8-1.0cm2),165,pos,1,1,0
+aortic_stenosis,Low flow/low gradient severe,158,pos,1,1,0
+aortic_regurg,<missing>,95084,unk,0,0,0
+aortic_regurg,Trace,25009,neg,0,0,0
+aortic_regurg,Mild [1+],19389,neg,0,0,0
+aortic_regurg,Mild-mod [1-2+],4000,neg,0,0,0
+aortic_regurg,Mod [2+],2040,pos,1,0,1
+aortic_regurg,Mod-severe [3+],455,pos,1,1,0
+aortic_regurg,Severe [4+],184,pos,1,1,0
+aortic_regurg,Present,90,unk,0,0,0
+mitral_regurg,Trivial,75101,neg,0,0,0
+mitral_regurg,Mild (1+),36174,neg,0,0,0
+mitral_regurg,Mild-moderate (1-2+),10794,neg,0,0,0
+mitral_regurg,Mod [2+],8484,pos,1,0,1
+mitral_regurg,<missing>,7198,unk,0,0,0
+mitral_regurg,Moderate-severe (3+),3694,pos,1,1,0
+mitral_regurg,Physiologic,3299,neg,0,0,0
+mitral_regurg,Severe (4+),1364,pos,1,1,0
+mitral_regurg,"Present, can't qualify",140,unk,0,0,0
+mitral_regurg,Incr MV grad from MR,3,unk,0,0,0
+tricuspid_regurg,Trivial,47672,neg,0,0,0
+tricuspid_regurg,Mild [1+],37342,neg,0,0,0
+tricuspid_regurg,Physiologic,29247,neg,0,0,0
+tricuspid_regurg,Mild-mod [1-2+],10668,neg,0,0,0
+tricuspid_regurg,Mod [2+],9066,pos,1,0,1
+tricuspid_regurg,<missing>,6424,unk,0,0,0
+tricuspid_regurg,Mod-severe [3+],3759,pos,1,1,0
+tricuspid_regurg,Severe [4+],1639,pos,1,1,0
+tricuspid_regurg,"Present, can't qualify",433,unk,0,0,0
+tricuspid_regurg,Torrential [4+++],1,pos,1,1,0
+pulm_regurg,Physiologic,103034,neg,0,0,0
+pulm_regurg,<missing>,36758,unk,0,0,0
+pulm_regurg,Mild,4279,neg,0,0,0
+pulm_regurg,Significant,1948,pos,1,1,0
+pulm_regurg,Increased PI end-diastolic velocity (>1.3m/s),112,unk,0,0,0
+pulm_regurg,Mod/severe,77,pos,1,1,0
+pulm_regurg,Severe,43,pos,1,1,0
+rv_function,Nl RV function,117758,neg,0,0,0
+rv_function,Mild global RV hypo,7589,neg,0,0,0
+rv_function,Low normal function,6322,neg,0,0,0
+rv_function,Moderate global RV hypo,4030,pos,1,1,0
+rv_function,<missing>,2806,unk,0,0,0
+rv_function,RV function depressed,2221,unk,0,1,1
+rv_function,RV not well seen,1847,unk,0,0,0
+rv_function,Severe global hypo,1553,pos,1,1,0
+rv_function,Apical free wall hypo,1021,neg,0,0,0
+rv_function,Cannot assess RV function,619,unk,0,0,0
+rv_function,Basal RV hypo (McConnell's sign),302,neg,0,0,0
+rv_function,Hyperdynamic,183,neg,0,0,0
+pericardial_effusion,<missing>,118275,unk,0,0,0
+pericardial_effusion,Trivial,17549,neg,0,0,0
+pericardial_effusion,Very small (<0.5cm),4387,neg,0,0,0
+pericardial_effusion,Small (<1.0cm),3974,neg,0,0,0
+pericardial_effusion,Small-moderate,897,neg,0,1,1
+pericardial_effusion,Moderate (1.0-2.0cm),736,pos,1,1,0
+pericardial_effusion,Large (>2.0cm),245,pos,1,1,0
+pericardial_effusion,Moderate-large,151,pos,1,1,0
+pericardial_effusion,Anterior fat pad,37,neg,0,0,0

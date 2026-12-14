@@ -1,0 +1,40 @@
+# Tabular-LR: Single-modality structured tabular logistic regression baseline (6 clinical ECG features).
+group: BASELINE_CPU
+model:
+  backbone: tabular_logistic_regression
+  num_labels: 11
+  num_tabular: 6
+  initialization_seed: 2026
+trainer:
+  batch_size: null
+  epochs: 1
+  logistic_c: 1.0
+  logistic_max_iter: 1000
+  train_subsample_frac: 1.0
+  data_dir: data/processed/mimic_iv_ext_shd/splits
+  seed: 2026
+  evaluate_test: false
+selection_metric: fixed_hyperparameters
+description: Tabular LogisticRegression baseline (C=1.0, max_iter=1000, class_weight=balanced)
+experiment:
+  dataset: MIMIC-IV-Ext-SHD
+  training_subset: expert
+  manifests_dir: checkpoints/mimic_iv_ext_shd/manifests
+  normalization_stats: checkpoints/mimic_iv_ext_shd/manifests/normalization_stats.json
+  label_columns:
+  - lvef_lte_45_flag
+  - lvwt_gte_13_flag
+  - aortic_stenosis_moderate_or_greater_flag
+  - aortic_regurgitation_moderate_or_greater_flag
+  - mitral_regurgitation_moderate_or_greater_flag
+  - tricuspid_regurgitation_moderate_or_greater_flag
+  - pulmonary_regurgitation_moderate_or_greater_flag
+  - rv_systolic_dysfunction_moderate_or_greater_flag
+  - pericardial_effusion_moderate_large_flag
+  - tr_max_gte_32_flag
+  - shd_moderate_or_greater_flag
+  split_seed: 2026
+condition: Tabular-LR
+model_name: Tabular-LR
+paper_note: Single-modality structured tabular logistic regression baseline (6 clinical
+  ECG features).

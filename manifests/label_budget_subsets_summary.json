@@ -1,0 +1,94 @@
+{
+  "created_london": "2026-11-26T22:16:16.574555+00:00",
+  "seed": 2026,
+  "normalization_stats_reused": "manifests/normalization_stats.json",
+  "nested_verified": true,
+  "T_expert_patients": 30161,
+  "T_expert_ecgs": 162256,
+  "subsets": {
+    "25pct": {
+      "percent": 25,
+      "patients": 7540,
+      "ecgs": 41102,
+      "file": "scaling_25pct_indices.npy",
+      "sha256": "a7bf36d1f49145535d4ce9849065e74bfeafeb1f5b0df3bbdae45a13f050d832",
+      "label_positives": {
+        "lvef_lte_45_flag": 7885,
+        "lvwt_gte_13_flag": 9088,
+        "aortic_stenosis_moderate_or_greater_flag": 1706,
+        "aortic_regurgitation_moderate_or_greater_flag": 538,
+        "mitral_regurgitation_moderate_or_greater_flag": 3990,
+        "tricuspid_regurgitation_moderate_or_greater_flag": 4206,
+        "pulmonary_regurgitation_moderate_or_greater_flag": 672,
+        "rv_systolic_dysfunction_moderate_or_greater_flag": 1725,
+        "pericardial_effusion_moderate_large_flag": 304,
+        "tr_max_gte_32_flag": 5326,
+        "shd_moderate_or_greater_flag": 18857
+      },
+      "zero_positive_labels": []
+    },
+    "10pct": {
+      "percent": 10,
+      "patients": 3016,
+      "ecgs": 16238,
+      "file": "scaling_10pct_indices.npy",
+      "sha256": "bb9b9fc87156ef34d0590b28eeace3c5b9f577f8643da653ae3ff562c6a79645",
+      "label_positives": {
+        "lvef_lte_45_flag": 3221,
+        "lvwt_gte_13_flag": 3613,
+        "aortic_stenosis_moderate_or_greater_flag": 688,
+        "aortic_regurgitation_moderate_or_greater_flag": 226,
+        "mitral_regurgitation_moderate_or_greater_flag": 1594,
+        "tricuspid_regurgitation_moderate_or_greater_flag": 1517,
+        "pulmonary_regurgitation_moderate_or_greater_flag": 262,
+        "rv_systolic_dysfunction_moderate_or_greater_flag": 674,
+        "pericardial_effusion_moderate_large_flag": 112,
+        "tr_max_gte_32_flag": 2034,
+        "shd_moderate_or_greater_flag": 7588
+      },
+      "zero_positive_labels": []
+    },
+    "5pct": {
+      "percent": 5,
+      "patients": 1508,
+      "ecgs": 8034,
+      "file": "scaling_5pct_indices.npy",
+      "sha256": "8d8e258eb2d7cab9feb385d3f63b26e6f397355602df0c769bad84b7ff92de99",
+      "label_positives": {
+        "lvef_lte_45_flag": 1552,
+        "lvwt_gte_13_flag": 1889,
+        "aortic_stenosis_moderate_or_greater_flag": 263,
+        "aortic_regurgitation_moderate_or_greater_flag": 118,
+        "mitral_regurgitation_moderate_or_greater_flag": 740,
+        "tricuspid_regurgitation_moderate_or_greater_flag": 757,
+        "pulmonary_regurgitation_moderate_or_greater_flag": 167,
+        "rv_systolic_dysfunction_moderate_or_greater_flag": 331,
+        "pericardial_effusion_moderate_large_flag": 68,
+        "tr_max_gte_32_flag": 1019,
+        "shd_moderate_or_greater_flag": 3820
+      },
+      "zero_positive_labels": []
+    },
+    "1pct": {
+      "percent": 1,
+      "patients": 302,
+      "ecgs": 1612,
+      "file": "scaling_1pct_indices.npy",
+      "sha256": "a0850b8c372b5b5bce221ba7c3e8accfc99a8ac8af695cca0e14767cb45f5f44",
+      "label_positives": {
+        "lvef_lte_45_flag": 264,
+        "lvwt_gte_13_flag": 405,
+        "aortic_stenosis_moderate_or_greater_flag": 57,
+        "aortic_regurgitation_moderate_or_greater_flag": 18,
+        "mitral_regurgitation_moderate_or_greater_flag": 114,
+        "tricuspid_regurgitation_moderate_or_greater_flag": 121,
+        "pulmonary_regurgitation_moderate_or_greater_flag": 31,
+        "rv_systolic_dysfunction_moderate_or_greater_flag": 67,
+        "pericardial_effusion_moderate_large_flag": 9,
+        "tr_max_gte_32_flag": 190,
+        "shd_moderate_or_greater_flag": 757
+      },
+      "zero_positive_labels": []
+    }
+  }
+}

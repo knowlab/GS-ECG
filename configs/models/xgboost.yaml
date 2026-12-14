@@ -1,0 +1,44 @@
+# Tabular-XGBoost: Single-modality structured tabular XGBoost baseline (6 clinical ECG features).
+group: BASELINE_CPU
+model:
+  backbone: tabular_xgboost
+  num_labels: 11
+  num_tabular: 6
+  initialization_seed: 2026
+trainer:
+  batch_size: null
+  epochs: 1
+  xgboost_n_estimators: 700
+  xgboost_max_depth: 3
+  xgboost_learning_rate: 0.02
+  xgboost_subsample: 0.9
+  xgboost_colsample_bytree: 0.7
+  weight_decay: 0.001
+  xgboost_n_jobs: 16
+  train_subsample_frac: 1.0
+  data_dir: data/processed/mimic_iv_ext_shd/splits
+  seed: 2026
+  evaluate_test: false
+selection_metric: fixed_hyperparameters
+description: Tabular XGBoost baseline (700 trees, depth 3, lr 0.02)
+experiment:
+  dataset: MIMIC-IV-Ext-SHD
+  training_subset: expert
+  manifests_dir: checkpoints/mimic_iv_ext_shd/manifests
+  normalization_stats: checkpoints/mimic_iv_ext_shd/manifests/normalization_stats.json
+  label_columns:
+  - lvef_lte_45_flag
+  - lvwt_gte_13_flag
+  - aortic_stenosis_moderate_or_greater_flag
+  - aortic_regurgitation_moderate_or_greater_flag
+  - mitral_regurgitation_moderate_or_greater_flag
+  - tricuspid_regurgitation_moderate_or_greater_flag
+  - pulmonary_regurgitation_moderate_or_greater_flag
+  - rv_systolic_dysfunction_moderate_or_greater_flag
+  - pericardial_effusion_moderate_large_flag
+  - tr_max_gte_32_flag
+  - shd_moderate_or_greater_flag
+  split_seed: 2026
+condition: Tabular-XGBoost
+model_name: Tabular-XGBoost
+paper_note: Single-modality structured tabular XGBoost baseline (6 clinical ECG features).

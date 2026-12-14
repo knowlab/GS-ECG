@@ -1,0 +1,11 @@
+{
+  "completed_london": "2026-11-27T08:25:09.065435+00:00",
+  "outputs": {
+    "cross_system_calibration.csv": "aef7dcdedfb4ed751e3a37ac6a092af580bba20d72232a3875192cb1ec85853c",
+    "cross_system_h1_verdict.csv": "ed7008808116a9fa93c834ae76b9bbd7f0be2e9336e24ef9e8086b2f9fae4015",
+    "cross_system_overall.csv": "29957ea886ccf27f098ebc5eb29683aabec101934af87c120bef0c4a8bd1c2c5",
+    "cross_system_per_label.csv": "1fd0a0b683cc90b009cda813b316de8b7864dfb30c97c3d963e86a1352d81d58",
+    "cross_system_threshold_transfer.csv": "8ebdbe28da077cceda67a233d2fd743995edfcf42ef95a489f656637c38ce6be",
+    "cross_system_transfer_gaps.csv": "13fdc533841d7663f3787ca730124bf32974a7fd5996dfacd9db3c3a53fff0c9"
+  }
+}

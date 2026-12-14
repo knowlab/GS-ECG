@@ -1,0 +1,17 @@
+# XGBoost tabular-only baseline
+# Run via: python scripts/train_tabular.py --model tabular_xgboost \
+#           --data-dir split_outputs --output-dir runs/mimic/baselines/tabular_xgboost_seed2026 \
+#           --xgboost-n-estimators 700 --xgboost-max-depth 3 \
+#           --xgboost-learning-rate 0.02 --xgboost-subsample 0.9 \
+#           --xgboost-colsample-bytree 0.7 \
+#           --train-subsample-frac 0.9 --seed 2026
+#
+# Locked hyperparameters (from old MIMIC-SHD locked_best_baselines p3):
+#   --xgboost-n-estimators 700
+#   --xgboost-max-depth 3
+#   --xgboost-learning-rate 0.02
+#   --xgboost-subsample 0.9
+#   --xgboost-colsample-bytree 0.7
+#
+# Multi-seed variance: --train-subsample-frac 0.9 draws a different 90% of
+# training data per seed, producing non-zero std across runs.

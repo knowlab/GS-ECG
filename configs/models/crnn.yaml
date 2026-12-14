@@ -1,0 +1,88 @@
+# CRNN: Single-modality 1D CRNN waveform baseline.
+group: BASELINE_TORCH
+model:
+  backbone: crnn
+  checkpoint: null
+  freeze_backbone: false
+  freeze_resnet: false
+  sample_zscore: true
+  resnet_filter_size: 16
+  resnet_dropout: 0.5
+  fusion_dim: 512
+  fusion_mode: gated_sum
+  use_tabular_token: true
+  use_global_token: true
+  dropout: 0.1
+  classifier: linear
+  num_labels: 11
+  num_tabular: 6
+  initialization_seed: 2026
+trainer:
+  epochs: 100
+  batch_size: 128
+  lr: 0.0005
+  weight_decay: 0.0001
+  patience: 4
+  min_epochs: 5
+  monitor: val_balanced_score
+  amp: true
+  compile: false
+  num_workers: 2
+  prefetch_factor: 2
+  shuffle_train: true
+  log_every: 50
+  limit_train_batches: 0
+  limit_eval_batches: 0
+  use_temporal_weights: false
+  temporal_weight_tau_days: 45.0
+  temporal_weight_min: 0.15
+  temporal_weight_normalize: group_mean
+  temporal_weight_max: 0.0
+  cooccurrence_smoothing: 1.0
+  cooccurrence_power: 1.0
+  cooccurrence_min_edge: 0.0
+  composite_graph_mode: cooccurrence
+  composite_parent_idx: 10
+  composite_parent_edge_weight: 1.0
+  loss: bce
+  bce_weight: 0.5
+  asl_gamma_pos: 0.0
+  asl_gamma_neg: 4.0
+  asl_clip: 0.05
+  hierarchy_constraint_weight: 0.0
+  hierarchy_parent_idx: 10
+  seed: 2026
+  resume: null
+  output_dir: runs/mimic/baselines/crnn
+  lr_scheduler: none
+  optimizer_type: adamw
+  data_dir: data/processed/mimic_iv_ext_shd/splits
+  evaluate_test: false
+n16_options: {}
+loss_config:
+  kind: weighted_bce
+ema_decay: 0.0
+schedule: constant
+selection_metric: balanced_score
+description: Baseline CRNN (configs/baselines + Methods 4.9 weighted BCE)
+experiment:
+  dataset: MIMIC-IV-Ext-SHD
+  training_subset: expert
+  manifests_dir: checkpoints/mimic_iv_ext_shd/manifests
+  normalization_stats: checkpoints/mimic_iv_ext_shd/manifests/normalization_stats.json
+  label_columns:
+  - lvef_lte_45_flag
+  - lvwt_gte_13_flag
+  - aortic_stenosis_moderate_or_greater_flag
+  - aortic_regurgitation_moderate_or_greater_flag
+  - mitral_regurgitation_moderate_or_greater_flag
+  - tricuspid_regurgitation_moderate_or_greater_flag
+  - pulmonary_regurgitation_moderate_or_greater_flag
+  - rv_systolic_dysfunction_moderate_or_greater_flag
+  - pericardial_effusion_moderate_large_flag
+  - tr_max_gte_32_flag
+  - shd_moderate_or_greater_flag
+  split_seed: 2026
+condition: CRNN
+model_name: CRNN
+paper_note: Single-modality 1D CRNN waveform baseline.

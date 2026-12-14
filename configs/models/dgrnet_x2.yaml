@@ -1,0 +1,17 @@
+# DGRNet_x2 (S x 2): Same-family two-seed calibrated ensemble control of two independent DGRNet models.
+model_name: DGRNet_x2
+paper_note: Same-family two-seed ensemble control (S x 2) combining distinct DGRNet
+  seeds under identical D_fusion calibration.
+members:
+- DGRNet (seed_a)
+- DGRNet (seed_b)
+seed_pairs:
+- - 2026
+  - 2027
+- - 2026
+  - 2028
+- - 2027
+  - 2028
+fusion_subset: T_fusion
+calibration: platt_per_label_equal_patient_weight
+alpha_selection: grid_search_0.00_to_1.00_step_0.05_with_l2_shrinkage_0.01_towards_0.5

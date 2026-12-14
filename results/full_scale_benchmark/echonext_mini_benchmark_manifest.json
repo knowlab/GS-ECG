@@ -1,0 +1,18 @@
+{
+  "completed_london": "2026-11-27T08:12:47.001375+00:00",
+  "disclosure": "EchoNext-Mini official test set (n=5,442) was previously observed in prior studies; all models here reuse v5 EchoNext checkpoints/predictions without MIMIC v2 test access.",
+  "official_author_reproduction_max_diff_vs_v5": 5.960464477539062e-07,
+  "outputs": {
+    "echonext_overall_and_r31_summary.csv": "c25dd2fdc6602297de98a5d47268dc4587cba6944bc47576472307afaf91f8a5",
+    "echonext_r2m2_calibration_bins.csv": "6bdfe80b00fac12254eb5ba7159818b9e592a1d955de99e1fd568abea53b9a51",
+    "echonext_r2m2_calibration_summary.csv": "8d22a3b4d7152d05bb2a4fa5b473d3e43e7be9289566807107bf549c3851fe95",
+    "echonext_r2m4_fixed_capacity.csv": "d26a47835f7ae9df10be5f6651e8890b9becff489c53ee345cb94afe001b153f",
+    "echonext_r2m4_fixed_capacity_deltas.csv": "2610c27290e3d24c926d3e2abf108cbf5098f1f45e393f7ec820bceee3fd2a8f",
+    "echonext_r31_alpha_and_calibration.csv": "119ec9003b3487e815e013f2a8a8f9489329c1aa0ca73c23a85328677ed1ba6a",
+    "echonext_r31_contrasts.csv": "2438ebb80adf786d47a78cf07ad8f25dd17340e2ee6dda523d6cde420bfe7c80",
+    "echonext_r31_variant_per_member.csv": "6b2a0cabd0bae141a42cd98ff623edd1212a11420f0427f3e6e9c54ed1c4db43",
+    "echonext_r32_operating_points.csv": "7c8328274593f8d093870249b2f57544cd3c60e9559538bc76b6151923ae1c1e",
+    "echonext_r32_reclassification.csv": "cbe070a31f6a9a75f27d68fb4135a9a9b48b9a5d56003e7d7c8d2f58f48e3a18",
+    "official_author_test_probs.npy": "f99dbd6f5c43a92d959100c0ee33dec4bae3a0589f9857061b06fb84247c907d"
+  }
+}

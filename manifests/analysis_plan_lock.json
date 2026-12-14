@@ -1,0 +1,24 @@
+{
+  "locked": true,
+  "locked_london": "2026-11-26T22:16:09.900191+00:00",
+  "stage": "stage1_analysis_plan_lock",
+  "analysis_plan": {
+    "path": "docs/ANALYSIS_PLAN_v2.md",
+    "sha256": "8b5b3d3ccfb8928c9c82660455834172e9dfe513a48169860f6993fef77254fc"
+  },
+  "author_decisions_summary": {
+    "1_abl_dil": "n16_options={\"width\": 192, \"dilations\": [1, 1, 1, 1]}",
+    "2_abl_norm": "whole-record sample z-score across 12 leads x 5000 samples (identical to ECGFounder branch sample_zscore)",
+    "3_p0_baselines": "LR/XGBoost train_subsample_frac=1.0 on full T_expert (diff vs v5/submission noted in Sec 10.4); TabularMLP structured features only; 5 neural baselines use pos_weight weighted BCE + val_balanced_score selection",
+    "4_e1_sensitivity": "E1-B: all E1-eligible patients not in train or val, latest 1 eligible ECG per patient under E1 rule, report overall + subgroup (a) v2 test patients and (b) newly included only under E1; LVWT on evaluable cases only",
+    "5_p2_normalization": "all P2 fractions (1%, 5%, 10%, 25%) reuse full T_expert runs_v2/manifests/normalization_stats.json",
+    "6_prevalence_scenarios": "10% and 20% Bayes recalculation using validation-locked test (Se, Sp), stating constant-(Se, Sp) assumption, 95% CI propagated from 1000 test bootstrap replicates",
+    "7_cross_system_and_hypotheses": "EchoNext->MIMIC atrial_rate imputed as 81.0; composite SHD uses model composite head directly noting EchoNext composite was trained with PASP; H1 supported if migration gap diff 95% CI upper < 0; H2 primary = delta(5%) - delta(100%) 95% CI lower > 0 (1% descriptive, NaN in macro average if a label lacks positives)",
+    "8_gitignore": "external/, large binaries, row maps with IDs, stage0_workers/ excluded",
+    "A_net1d_randominit": "independent seed 2026 validation search: lr in {1e-4, 3e-4, 1e-3} x ema_decay in {0.0, 0.995} (6 runs), winning recipe run on 2027, 2028",
+    "B_training_conditions_table": "Sec 10.4 deliverable covering loss, weighting, ranking, EMA, normalization, hyperparameter search, selection criteria",
+    "C_standalone_plan": "removed all STATUS.md pending-confirmation cross-references in ANALYSIS_PLAN_v2.md"
+  },
+  "author_confirmation_english": "Pre-registration confirmation for MIMIC-IV-Ext-SHD v2 analysis plan prior to Stage 2 training: (1) ABL-dil uses width=192 with dilations=[1,1,1,1] at matched parameter count; (2) ABL-norm applies whole-record sample z-score across 12 leads x 5,000 samples matching ECGFounder; (3) Tabular-LR and Tabular-XGBoost train on full T_expert (train_subsample_frac=1.0), TabularMLP uses 6 structured features only, and 5 neural baselines use pos_weight BCE with val_balanced_score selection; (4) E1-B evaluates all E1-eligible non-train/val patients (latest 1 ECG per patient) reporting overall plus subgroups (a) v2 test patients and (b) E1-only patients, with LVWT on evaluable cases; (5) Low-data scaling subsets reuse full T_expert normalization_stats; (6) 10% and 20% Bayes prevalence scenarios propagate validation-locked test (Se, Sp) bootstrap CIs assuming constant (Se, Sp); (7) Cross-system EchoNext->MIMIC imputes atrial_rate=81.0, evaluates composite SHD head directly (noting EchoNext composite includes PASP), and pre-specifies H1/H2 CI rules; (8) Net1D-RandomInit performs independent seed-2026 val search over LR in {1e-4, 3e-4, 1e-3} x EMA in {0, 0.995} before 3-seed evaluation; (9) Full training conditions comparison table reported in supplementary material.",
+  "source_read_only_lock_ref": "checkpoints/locks/ANALYSIS_PLAN_LOCK.json"
+}

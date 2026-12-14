@@ -1,0 +1,16 @@
+# Core scientific and deep-learning dependencies for GS-ECG (exported from torch211, Python 3.11)
+# Note: WFDB format-16 .hea/.dat parsing is pure Python/NumPy (data_processing/wfdb_io.py);
+# the `wfdb` package is intentionally not required.
+
+torch>=2.11.0
+numpy>=2.0.0
+pandas>=2.2.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+xgboost>=3.0.0
+pyarrow>=17.0.0
+PyYAML>=6.0.1
+matplotlib>=3.9.0
+einops>=0.8.0
+joblib>=1.4.0
+huggingface_hub>=0.25.0

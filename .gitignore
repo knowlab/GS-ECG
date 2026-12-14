@@ -1,22 +1,31 @@
-# Local environments and secrets
-.venv/
-.env
-.env.*
-!.env.example
+# Symlinked raw/processed datasets and checkpoints (PhysioNet DUA & binary guard)
+data/raw/
+data/processed/
+checkpoints/
 
-# Python and Jupyter
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ipynb_checkpoints/
-
-# Local datasets, model weights and run outputs
-/data/
-/datasets/
-/checkpoints/
-/outputs/
-/runs/
+# Data arrays, patient-level tables, and model weights
+*.npy
+*.npz
+*.parquet
 *.pt
 *.pth
 *.ckpt
-*.safetensors
+*.joblib
+*.hea
+*.dat
+*row_map.csv
+tte_v2.csv
+ecg_tte_link_v2.csv
+ecg_tte_all_pairs_v2.csv
+input_ecg_files_sha256.csv
+23_low_risk_missed_cases_detail.csv
+
+# Python / runtime caches & rendered scratch outputs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+wandb/
+nohup.out
+*.log
+.DS_Store
+results/figures_rendered/

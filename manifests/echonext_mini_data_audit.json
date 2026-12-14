@@ -1,0 +1,205 @@
+{
+  "created_london": "2026-10-19T13:36:55.623133+01:00",
+  "data_dir": "data/raw/echonext_mini",
+  "metadata_sha256": "a1fb9f1a4d5fa2ea7238fe70247a2b8ad8a13d7b3ed9ee3685dd40871fac3c1f",
+  "excluded_no_split_records": 17457,
+  "label_columns": [
+    "lvef_lte_45_flag",
+    "lvwt_gte_13_flag",
+    "aortic_stenosis_moderate_or_greater_flag",
+    "aortic_regurgitation_moderate_or_greater_flag",
+    "mitral_regurgitation_moderate_or_greater_flag",
+    "tricuspid_regurgitation_moderate_or_greater_flag",
+    "pulmonary_regurgitation_moderate_or_greater_flag",
+    "rv_systolic_dysfunction_moderate_or_greater_flag",
+    "pericardial_effusion_moderate_large_flag",
+    "pasp_gte_45_flag",
+    "tr_max_gte_32_flag",
+    "shd_moderate_or_greater_flag"
+  ],
+  "tabular_columns": [
+    "sex",
+    "ventricular_rate",
+    "atrial_rate",
+    "pr_interval",
+    "qrs_duration",
+    "qt_corrected",
+    "age_at_ecg"
+  ],
+  "train": {
+    "ECGs": 72475,
+    "patients": 26218,
+    "positive_ECGs": [
+      16962,
+      17667,
+      2919,
+      878,
+      6137,
+      7707,
+      603,
+      9597,
+      2079,
+      13727,
+      7492,
+      37958
+    ],
+    "missing_raw_tabular": [
+      0,
+      0,
+      452,
+      7619,
+      0,
+      1,
+      0
+    ]
+  },
+  "val": {
+    "ECGs": 4626,
+    "patients": 4626,
+    "positive_ECGs": [
+      866,
+      877,
+      252,
+      62,
+      282,
+      305,
+      21,
+      368,
+      52,
+      581,
+      267,
+      1990
+    ],
+    "missing_raw_tabular": [
+      0,
+      0,
+      31,
+      469,
+      0,
+      0,
+      0
+    ]
+  },
+  "test": {
+    "ECGs": 5442,
+    "patients": 5442,
+    "positive_ECGs": [
+      962,
+      1061,
+      286,
+      66,
+      337,
+      353,
+      20,
+      419,
+      69,
+      699,
+      375,
+      2318
+    ],
+    "missing_raw_tabular": [
+      0,
+      0,
+      45,
+      519,
+      0,
+      0,
+      0
+    ]
+  },
+  "T_expert": {
+    "patients": 22285,
+    "ECGs": 61431
+  },
+  "T_fusion": {
+    "patients": 3933,
+    "ECGs": 11044
+  },
+  "patient_overlap": 0,
+  "normalization_fit_subset": "T_expert",
+  "array_shapes": {
+    "train_waveforms": {
+      "shape": [
+        72475,
+        1,
+        2500,
+        12
+      ],
+      "dtype": "float64"
+    },
+    "train_tabular_features": {
+      "shape": [
+        72475,
+        7
+      ],
+      "dtype": "float64"
+    },
+    "val_waveforms": {
+      "shape": [
+        4626,
+        1,
+        2500,
+        12
+      ],
+      "dtype": "float64"
+    },
+    "val_tabular_features": {
+      "shape": [
+        4626,
+        7
+      ],
+      "dtype": "float64"
+    },
+    "test_waveforms": {
+      "shape": [
+        5442,
+        1,
+        2500,
+        12
+      ],
+      "dtype": "float64"
+    },
+    "test_tabular_features": {
+      "shape": [
+        5442,
+        7
+      ],
+      "dtype": "float64"
+    }
+  },
+  "waveform_upstream": "Official median filtering, clipping and dataset-wide normalization retained; upstream statistics not reconstructed",
+  "new_training_inputs": "Official waveforms plus 7 raw metadata covariates; T_expert-only new normalization",
+  "no_test_performance_computed": true,
+  "source_files": [
+    {
+      "path": "data/raw/echonext_mini/EchoNext_train_waveforms.npy",
+      "bytes": 17394000128,
+      "sha256": "f966bb602f937f3b9b67e17844502090f05daafbe18ddbb6ad28ae84cd921fa3"
+    },
+    {
+      "path": "data/raw/echonext_mini/EchoNext_train_tabular_features.npy",
+      "bytes": 4058728,
+      "sha256": "44ddda0ffea3113143fbb7854156ea2b93ca5a2b1f13f3edcd83d5206cfe722e"
+    },
+    {
+      "path": "data/raw/echonext_mini/EchoNext_val_waveforms.npy",
+      "bytes": 1110240128,
+      "sha256": "28db271370327dbc705758971d9566196b39b5de01c5016afd211e5deead72bc"
+    },
+    {
+      "path": "data/raw/echonext_mini/EchoNext_val_tabular_features.npy",
+      "bytes": 259184,
+      "sha256": "92e0d971bcc05e7247f700ad461d0fd13adf3667cdb69d25c626290978769608"
+    },
+    {
+      "path": "data/raw/echonext_mini/EchoNext_test_waveforms.npy",
+      "bytes": 1306080128,
+      "sha256": "b14cab8db693bebfb6b05a8a742c7860f7877a0c0925d79c9a7a09c9d9f8cf3a"
+    },
+    {
+      "path": "data/raw/echonext_mini/EchoNext_test_tabular_features.npy",
+      "bytes": 304880,
+      "sha256": "e52cd7e64941c349f8e13da6b404897c386be4330fc3876b1889ff993984ac60"
+    }
+  ]
+}

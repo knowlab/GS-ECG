@@ -1,0 +1,18 @@
+# ECGFounder backbone unfrozen (full fine-tuning)
+
+_base_: ../base.yaml
+
+model:
+  backbone: ecgfounder_only
+  use_tabular_token: false
+  freeze_backbone: false
+  classifier: linear
+  dropout: 0.3
+
+trainer:
+  epochs: 50
+  batch_size: 256
+  lr: 5.0e-4
+  weight_decay: 1.0e-3
+  loss: bce
+  output_dir: runs/mimic/baselines/ecgfounder_unfrozen

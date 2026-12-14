@@ -1,0 +1,12 @@
+model,train_subset,loss,weighting,ranking_weight,ema_decay,waveform_norm,hp_search,selection
+DGRNet,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore (sample_zscore=false),fixed_v5_final,val_balanced_score
+ABL-dil,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore (sample_zscore=false),"n16_options={width:192, dilations:[1,1,1,1]}",val_balanced_score
+ABL-norm,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore + sample_zscore=true (whole record),single_factor_ablation,val_balanced_score
+ABL-rank,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore (sample_zscore=false),single_factor_ablation,val_balanced_score
+ECGFounder-Frozen,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.0,T_expert_zscore + sample_zscore=true,fixed_v5_final,val_balanced_score
+ECGFounder-FT,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore + sample_zscore=true,"seed2026 lr in {3e-6,1e-5,3e-5,1e-4} x ema in {0,0.995} -> selected lr=0.0001, ema=0.995",val_balanced_score
+Net1D-RandomInit,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore + sample_zscore=true,"seed2026 independent search lr in {1e-4,3e-4,1e-3} x ema in {0,0.995} -> selected lr=0.001, ema=0.995",val_balanced_score
+GS_ECG / DGRNet_x2,T_fusion (100%),patient_weighted_bce_cal + grid_alpha,patient_equal,0.0,inherited,inherited,cal_grid + 3 R3.1 variants,T_fusion_only
+Tabular-LR / Tabular-XGBoost,"T_expert (100%, train_subsample_frac=1.0; differs from v5 0.9/full-train)",logistic / binary:logistic,balanced / scale_pos_weight,0.0,none,tabular_only (6 features),fixed_hyperparameters,fixed
+TabularMLP,"T_expert (100%, tabular_only_reader)",weighted_bce (pos_weight clipped 1-100),T_expert pos_weight,0.0,0.0,tabular_only (6 features),fixed_YAML,val_balanced_score
+CNN1D / CRNN / Transformer / EchoNext-Mini,T_expert (100%),weighted_bce (pos_weight clipped 1-100),T_expert pos_weight,0.0,0.0,T_expert_zscore (+sample_zscore for EchoNext-Mini),fixed_YAML,val_balanced_score

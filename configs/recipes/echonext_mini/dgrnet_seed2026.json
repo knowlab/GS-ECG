@@ -1,0 +1,91 @@
+{
+  "condition": "DGRNET",
+  "description": "morning_S02_recipe",
+  "group": "C",
+  "model": {
+    "backbone": "gl-ecg",
+    "branch_mode": "specialist",
+    "checkpoint": null,
+    "freeze_backbone": false,
+    "freeze_resnet": false,
+    "sample_zscore": false,
+    "initialization_seed": 2026,
+    "local_backbone": "next_ecg",
+    "local_backbone_options": {
+      "variant": "dilated"
+    },
+    "resnet_filter_size": 16,
+    "resnet_dropout": 0.3,
+    "dropout": 0.3,
+    "fusion_mode": "v2",
+    "fusion_dim": 512,
+    "downsample_mode": "max_pool",
+    "classifier_type": "mean_pool",
+    "use_global_token": true,
+    "use_tabular_token": true,
+    "num_labels": 12,
+    "num_tabular": 7,
+    "msd_num": 3,
+    "use_se": true,
+    "drop_path_prob": 0.1
+  },
+  "trainer": {
+    "epochs": 40,
+    "min_epochs": 14,
+    "patience": 10,
+    "batch_size": 128,
+    "lr": 0.0003,
+    "task_lr": 0.0003,
+    "specialist_lr": 0.0005,
+    "ecgfounder_lr": 0.0,
+    "weight_decay": 0.0005,
+    "warmup_epochs": 2,
+    "min_lr_ratio": 0.01,
+    "seed": 2026,
+    "loss": "bce",
+    "grad_clip_norm": 1.0,
+    "amp": true,
+    "monitor": "val_mean_auprc",
+    "evaluate_test": false,
+    "hierarchy_parent_idx": 11,
+    "hierarchy_constraint_weight": 0.0,
+    "data_dir": "data/processed/echonext_mini"
+  },
+  "dataset": "EchoNext-Mini",
+  "label_columns": [
+    "lvef_lte_45_flag",
+    "lvwt_gte_13_flag",
+    "aortic_stenosis_moderate_or_greater_flag",
+    "aortic_regurgitation_moderate_or_greater_flag",
+    "mitral_regurgitation_moderate_or_greater_flag",
+    "tricuspid_regurgitation_moderate_or_greater_flag",
+    "pulmonary_regurgitation_moderate_or_greater_flag",
+    "rv_systolic_dysfunction_moderate_or_greater_flag",
+    "pericardial_effusion_moderate_large_flag",
+    "pasp_gte_45_flag",
+    "tr_max_gte_32_flag",
+    "shd_moderate_or_greater_flag"
+  ],
+  "tabular_columns": [
+    "sex",
+    "ventricular_rate",
+    "atrial_rate",
+    "pr_interval",
+    "qrs_duration",
+    "qt_corrected",
+    "age_at_ecg"
+  ],
+  "training_subset": "T_expert",
+  "loss_config": {
+    "kind": "bce",
+    "ranking_weight": 0.0
+  },
+  "n16_options": {
+    "width": 192
+  },
+  "ema_decay": 0.995,
+  "augmentation": {},
+  "schedule": "cosine",
+  "sampling": "ecg_equal",
+  "selection_metric": "balanced_score"
+}

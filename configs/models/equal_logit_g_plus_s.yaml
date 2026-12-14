@@ -1,0 +1,11 @@
+# equal-logit G+S: Parameter-free equal-logit combination of G (ECGFounder-Frozen) and S (DGRNet).
+model_name: equal-logit G+S
+internal_key: GS_logit_equal
+paper_note: Zero-parameter equal-logit combination sigmoid(0.5 * logit(p_G) + 0.5
+  * logit(p_S)) requiring no D_fusion split.
+members:
+- ECGFounder-Frozen
+- DGRNet
+fusion_subset: none
+formula: sigmoid(0.5 * logit(clip(p_G, 1e-6, 1-1e-6)) + 0.5 * logit(clip(p_S, 1e-6,
+  1-1e-6)))

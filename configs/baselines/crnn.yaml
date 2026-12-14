@@ -1,0 +1,14 @@
+# CRNN waveform-only baseline (IntroECG/4-Models/CRNN-pytorch)
+_base_: ../base.yaml
+
+model:
+  backbone: crnn
+  resnet_dropout: 0.5
+
+trainer:
+  epochs: 100
+  batch_size: 128
+  lr: 5.0e-4
+  weight_decay: 1.0e-4
+  loss: bce
+  output_dir: runs/mimic/baselines/crnn

@@ -1,0 +1,11 @@
+,value
+quality_excluded_ecgs,80.0
+eligible_ecgs,774521.0
+ecgs_with_future_tte,372108.0
+kept_ecgs,273766.0
+kept_patients,50690.0
+within_365d,222332.0
+beyond_365d_negative,51434.0
+excluded_beyond_365d_patient_ever_shd,98342.0
+distinct_linked_ttes,72324.0
+gap_days_within_median,15.925694444444446

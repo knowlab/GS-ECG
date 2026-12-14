@@ -1,0 +1,822 @@
+{
+  "checked_london": "2026-11-27T07:44:01.576047+00:00",
+  "total_checked": 116,
+  "all_passed": true,
+  "max_abs_diff_overall": 5.960464477539063e-08,
+  "tolerance": 1e-06,
+  "test_accessed": false,
+  "items": [
+    {
+      "group": "p0_core",
+      "run": "DGRNet_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "DGRNet_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "DGRNet_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-FT_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-FT_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-FT_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-Frozen_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-Frozen_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_core",
+      "run": "ECGFounder-Frozen_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr1e-4_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr1e-4_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr1e-5_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr1e-5_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr3e-5_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr3e-5_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr3e-6_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_ft_search",
+      "run": "FT_lr3e-6_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CNN1D_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CNN1D_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CNN1D_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CRNN_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CRNN_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "CRNN_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "EchoNext-Mini_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "EchoNext-Mini_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "EchoNext-Mini_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-LR_seed2026",
+      "kind": "joblib",
+      "max_abs_diff": 5.960464477539063e-08,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-LR_seed2027",
+      "kind": "joblib",
+      "max_abs_diff": 5.960464477539063e-08,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-LR_seed2028",
+      "kind": "joblib",
+      "max_abs_diff": 5.960464477539063e-08,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-XGBoost_seed2026",
+      "kind": "joblib",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-XGBoost_seed2027",
+      "kind": "joblib",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Tabular-XGBoost_seed2028",
+      "kind": "joblib",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "TabularMLP_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "TabularMLP_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "TabularMLP_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Transformer_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Transformer_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_baselines",
+      "run": "Transformer_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr1e-3_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr1e-3_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr1e-4_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr1e-4_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr3e-4_ema0995_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_random_init_search",
+      "run": "RAND_lr3e-4_emaoff_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-dil_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-dil_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-dil_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-norm_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-norm_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-norm_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-rank_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-rank_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "ABL-rank_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "Net1D-RandomInit_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "Net1D-RandomInit_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p1_ablations",
+      "run": "Net1D-RandomInit_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_DGRNet_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_DGRNet_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_DGRNet_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-FT_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-FT_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-FT_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-Frozen_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-Frozen_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "10pct_ECGFounder-Frozen_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_DGRNet_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_DGRNet_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_DGRNet_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-FT_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-FT_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-FT_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-Frozen_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-Frozen_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "1pct_ECGFounder-Frozen_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_DGRNet_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_DGRNet_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_DGRNet_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-FT_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-FT_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-FT_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-Frozen_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-Frozen_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "25pct_ECGFounder-Frozen_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_DGRNet_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_DGRNet_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_DGRNet_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-FT_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-FT_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-FT_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-Frozen_seed2026",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-Frozen_seed2027",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p2_scaling",
+      "run": "5pct_ECGFounder-Frozen_seed2028",
+      "kind": "torch",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2027/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2027/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2027/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2027/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2028/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2028/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2028/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2026_seed2028/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2027_seed2028/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2027_seed2028/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2027_seed2028/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "DGRNet_x2/seed2027_seed2028/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2026/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2026/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2026/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2026/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2027/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2027/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2027/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2027/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2028/cal_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2028/cal_grid",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2028/cal_grid_nopenalty",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "group": "p0_fusion",
+      "run": "GS_ECG/seed2028/raw_equal",
+      "kind": "fusion",
+      "max_abs_diff": 0.0,
+      "passed": true
+    }
+  ]
+}

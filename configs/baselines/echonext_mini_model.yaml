@@ -1,0 +1,16 @@
+_base_: ../base.yaml
+
+model:
+  backbone: echonext_mini
+  resnet_filter_size: 16
+  resnet_dropout: 0.5
+  sample_zscore: true
+
+trainer:
+  epochs: 100
+  batch_size: 256
+  lr: 5.0e-5
+  weight_decay: 0.01
+  patience: 4
+  loss: bce
+  output_dir: runs/mimic/baselines/echonext_mini

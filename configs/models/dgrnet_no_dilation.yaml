@@ -1,0 +1,96 @@
+# ABL-dil: Single-factor ablation of DGRNet setting all dilations to [1, 1, 1, 1] at matched parameter count.
+model:
+  backbone: gl-ecg
+  branch_mode: specialist
+  checkpoint: null
+  initialization_seed: 2026
+  local_backbone: next_ecg
+  local_backbone_options:
+    variant: dilated
+  freeze_resnet: false
+  freeze_backbone: false
+  sample_zscore: false
+  resnet_filter_size: 16
+  resnet_dropout: 0.3
+  dropout: 0.3
+  fusion_mode: v2
+  fusion_dim: 512
+  downsample_mode: max_pool
+  classifier_type: mean_pool
+  use_global_token: true
+  use_tabular_token: true
+  label_query_layers: 1
+  use_pos_encoding: false
+  num_labels: 11
+  num_tabular: 6
+  msd_num: 3
+  use_se: true
+  drop_path_prob: 0.1
+trainer:
+  data_dir: data/processed/mimic_iv_ext_shd/splits
+  seed: 2026
+  epochs: 40
+  batch_size: 128
+  specialist_lr: 0.0005
+  task_lr: 0.0003
+  weight_decay: 0.0005
+  warmup_epochs: 2
+  min_lr_ratio: 0.01
+  num_workers: 1
+  amp: true
+  evaluate_test: false
+  progressive_unfreeze_epochs: 0
+  patience: 10
+  min_epochs: 14
+  grad_clip_norm: 1.0
+  hierarchy_parent_idx: 10
+  loss: bce
+  optimizer_type: adamw
+  lr_scheduler: warmup_cosine_ratio
+experiment:
+  dataset: MIMIC-IV-Ext-SHD
+  training_subset: expert
+  manifests_dir: checkpoints/mimic_iv_ext_shd/manifests
+  normalization_stats: checkpoints/mimic_iv_ext_shd/manifests/normalization_stats.json
+  label_columns:
+  - lvef_lte_45_flag
+  - lvwt_gte_13_flag
+  - aortic_stenosis_moderate_or_greater_flag
+  - aortic_regurgitation_moderate_or_greater_flag
+  - mitral_regurgitation_moderate_or_greater_flag
+  - tricuspid_regurgitation_moderate_or_greater_flag
+  - pulmonary_regurgitation_moderate_or_greater_flag
+  - rv_systolic_dysfunction_moderate_or_greater_flag
+  - pericardial_effusion_moderate_large_flag
+  - tr_max_gte_32_flag
+  - shd_moderate_or_greater_flag
+  split_seed: 2026
+architecture:
+  condition: N16
+  rate_index: 1
+  slim: false
+  qa_rows: 0
+  precision_protocol: FP32_loss_and_sigmoid_after_cast_v1
+  family: temporal
+  prototype: true
+  originality_status: adaptation_or_testable_combination_not_novelty_verified
+group: C
+n16_options:
+  width: 192
+  dilations:
+  - 1
+  - 1
+  - 1
+  - 1
+loss_config:
+  kind: bce
+ema_decay: 0.995
+schedule: cosine
+condition: ABL-dil
+description: 'DGRNet ablation: all dilations set to 1 (matched params)'
+selection_metric: balanced_score
+sampling: ecg_equal
+augmentation: {}
+model_name: ABL-dil
+paper_note: Single-factor ablation of DGRNet setting all dilations to [1, 1, 1, 1]
+  at matched parameter count.

@@ -1,0 +1,14 @@
+# MLP tabular-only baseline
+_base_: ../base.yaml
+
+model:
+  backbone: tabular_mlp
+  resnet_dropout: 0.3
+
+trainer:
+  epochs: 100
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay: 1.0e-3
+  loss: bce
+  output_dir: runs/mimic/baselines/tabular_mlp

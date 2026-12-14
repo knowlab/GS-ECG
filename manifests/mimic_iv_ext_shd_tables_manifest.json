@@ -1,0 +1,96 @@
+{
+ "spec_version": "v2-draft-3",
+ "spec_expected": {
+  "tte_total": 179928,
+  "prosthetic_v1": 8696,
+  "prosthetic_round1": 4341,
+  "prosthetic_round2": 2641,
+  "native_tte": 164250,
+  "E2": 146251,
+  "ecg_v1_eligible": 774601,
+  "ecg_quality_excluded": 80,
+  "ecg_v2_eligible": 774521,
+  "within_365d": 222332,
+  "beyond_365d_negative": 51434,
+  "linked_ecgs": 273766,
+  "linked_patients": 50690
+ },
+ "timing_seconds": {
+  "input_sha256": 0.3,
+  "ecg": 451.6,
+  "tte": 51.3,
+  "link_and_write": 8.3,
+  "total": 511.6
+ },
+ "input_sha256": {
+  "echo_structured_measurement": {
+   "path": "data/raw/mimic_iv_echo/structured-measurement.csv.gz",
+   "bytes": 189509772,
+   "sha256": "61bb73abd7e1a5c2d4da3a1c0796f56eff8e7d2ec8a7a43c0f3f336f7472d8bc"
+  },
+  "ecg_record_list": {
+   "path": "data/raw/mimic_iv_ecg/record_list.csv",
+   "bytes": 70403124,
+   "sha256": "b6f113023e955406e924a9ce10c1108f3bf8080e14cfe2f3ba3a2e858ebb621b"
+  },
+  "ecg_machine_measurements": {
+   "path": "data/raw/mimic_iv_ecg/machine_measurements.csv",
+   "bytes": 182674683,
+   "sha256": "56f6b1413221bce95bd6f48b28ca1acf27ae0b073d6f2c1d12f3af7500eabbb6"
+  },
+  "hosp_patients": {
+   "path": "data/raw/mimic_iv_hosp/patients.csv.gz",
+   "bytes": 2312631,
+   "sha256": "067cb98b9e8ce510781f3da69efff5f02b5a98d47d3431fe8784a9ea55aad5f3"
+  }
+ },
+ "ecg_filter_v1_no_waveform_check": {
+  "input_ecg_rows": 800035,
+  "kept_ecg_rows": 774601,
+  "removed_ecg_rows": 25434,
+  "missing_time_rows": 0,
+  "missing_sex_or_age_rows": 4489,
+  "age_under_18_rows": 45,
+  "missing_or_abnormal_measurement_rows": 1621,
+  "ventricular_pacing_rows": 19383,
+  "missing_or_abnormal_waveform_rows": 0
+ },
+ "ecg_v1_eligible_before_waveform_check": 774601,
+ "waveform_checked_ecgs": 774601,
+ "waveform_excluded_ecgs": 0,
+ "ecg_v1_eligible": 774601,
+ "ecg_quality_rule_counts_among_eligible": {
+  "poor_quality": 32,
+  "repeat_reversed_leads": 23,
+  "no_further_analysis": 31,
+  "suspect_lead_reversal_kept": 2687,
+  "exclude_quality": 80
+ },
+ "ecg_quality_excluded": 80,
+ "ecg_v2_eligible": 774521,
+ "echo_rows_read": 28084111,
+ "tte_total": 179928,
+ "prosthetic_v1": 8696,
+ "prosthetic_round1": 4341,
+ "prosthetic_round2": 2641,
+ "native_tte": 164250,
+ "native_has_lvef": 157819,
+ "native_has_wall": 150017,
+ "native_has_valve_finding": 155879,
+ "native_E1": 152871,
+ "E2": 146251,
+ "native_no_lvef": 6431,
+ "native_lvef_no_wall": 9828,
+ "native_lvef_wall_no_valve": 1740,
+ "ecgs_with_future_e2_tte": 372108,
+ "excluded_beyond_365d_patient_ever_shd": 98342,
+ "linked_ecgs": 273766,
+ "linked_patients": 50690,
+ "within_365d": 222332,
+ "beyond_365d_negative": 51434,
+ "distinct_linked_ttes_within_365d": 72324,
+ "gap_days_within_median": 15.925694444444446,
+ "all_pairs": 881103,
+ "nearest_tte_mismatch_vs_merge_asof": 0,
+ "all_pairs_ecgs": 372108
+}

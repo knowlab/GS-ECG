@@ -1,0 +1,55 @@
+# Base defaults — all experiments inherit from this unless overridden.
+
+# --- Model ---
+model:
+  backbone: gl-ecg
+  checkpoint: null
+  freeze_backbone: false
+  freeze_resnet: false
+  sample_zscore: true
+  resnet_filter_size: 16
+  resnet_dropout: 0.3
+  fusion_dim: 512
+  fusion_mode: gated_sum
+  use_tabular_token: true
+  use_global_token: true
+  dropout: 0.1
+  classifier: linear
+
+# --- Training ---
+trainer:
+  epochs: 50
+  batch_size: 64
+  lr: 1.0e-4
+  weight_decay: 1.0e-3
+  patience: 4
+  min_epochs: 5
+  monitor: val_shd_auprc
+  amp: true
+  compile: false
+  num_workers: 8
+  prefetch_factor: 2
+  shuffle_train: true
+  log_every: 50
+  limit_train_batches: 0
+  limit_eval_batches: 0
+  use_temporal_weights: false
+  temporal_weight_tau_days: 45.0
+  temporal_weight_min: 0.15
+  temporal_weight_normalize: group_mean
+  temporal_weight_max: 0.0
+  cooccurrence_smoothing: 1.0
+  cooccurrence_power: 1.0
+  cooccurrence_min_edge: 0.0
+  composite_graph_mode: cooccurrence
+  composite_parent_idx: 10
+  composite_parent_edge_weight: 1.0
+  loss: asl
+  bce_weight: 0.5
+  asl_gamma_pos: 0.0
+  asl_gamma_neg: 4.0
+  asl_clip: 0.05
+  hierarchy_constraint_weight: 0.0
+  hierarchy_parent_idx: 10
+  seed: 2026
+  resume: null

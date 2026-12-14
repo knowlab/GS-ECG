@@ -1,0 +1,127 @@
+# ECGFounder-FT: End-to-end fine-tuned ECGFounder (selected on seed 2026 val: LR=1e-4, EMA=0.995).
+model:
+  backbone: gl-ecg
+  checkpoint: checkpoints/ecgfounder_pretrained/12_lead_ECGFounder.pth
+  freeze_backbone: false
+  freeze_resnet: false
+  sample_zscore: true
+  branch_mode: generalist
+  initialization_seed: 2026
+  resnet_filter_size: 16
+  resnet_dropout: 0.3
+  local_backbone: resnet1d
+  fusion_dim: 512
+  fusion_mode: v2
+  use_tabular_token: true
+  use_global_token: true
+  classifier: linear
+  classifier_type: mean_pool
+  downsample_mode: max_pool
+  gate_mode: gated_sum
+  use_full_res_fusion: false
+  label_query_layers: 1
+  use_pos_encoding: false
+  dropout: 0.3
+  post_fusion_transformer_layers: 0
+  post_fusion_nheads: 8
+  mamba_d_model: 512
+  mamba_n_layers: 4
+  mamba_d_state: 16
+  mamba_d_conv: 4
+  mamba_expand: 2
+  num_labels: 11
+  num_tabular: 6
+  use_se: true
+  drop_path_prob: 0.1
+  msd_num: 3
+  ecg_branch_dropout: 0.0
+  local_branch_dropout: 0.0
+  branch_heads: false
+  prediction_fusion: feature
+  load_pretrained: true
+trainer:
+  data_dir: data/processed/mimic_iv_ext_shd/splits
+  train_fraction: 1.0
+  evaluate_test: false
+  audit_run: true
+  audit_gradient_batches: 1
+  epochs: 40
+  batch_size: 128
+  lr: 0.0005
+  weight_decay: 0.0005
+  patience: 10
+  min_epochs: 14
+  monitor: val_mean_auprc
+  amp: true
+  compile: false
+  num_workers: 2
+  prefetch_factor: 1
+  shuffle_train: true
+  log_every: 25
+  limit_train_batches: 0
+  limit_eval_batches: 0
+  use_temporal_weights: false
+  temporal_weight_tau_days: 45.0
+  temporal_weight_min: 0.15
+  temporal_weight_normalize: group_mean
+  temporal_weight_max: 0.0
+  mixup_alpha: 0.0
+  progressive_unfreeze_epochs: 0
+  loss: bce
+  bce_weight: 0.5
+  asl_gamma_pos: 0.0
+  asl_gamma_neg: 4.0
+  asl_clip: 0.05
+  hierarchy_constraint_weight: 0.0
+  hierarchy_parent_idx: 10
+  gate_balance_weight: 0.0
+  gate_balance_target: 0.5
+  backbone_lr_scale: 1.0
+  ecgfounder_lr: 0.0001
+  specialist_lr: 0.0003
+  task_lr: 0.0003
+  optimizer_type: adamw
+  lr_scheduler: warmup_cosine_ratio
+  lr_scheduler_T_max: 15
+  warmup_epochs: 2
+  augment: none
+  seed: 2026
+  resume: null
+  min_lr_ratio: 0.01
+  grad_clip_norm: 1.0
+  branch_warmup_epochs: 0
+  aux_generalist_weight: 0.0
+  aux_specialist_weight: 0.0
+experiment:
+  dataset: MIMIC-IV-Ext-SHD
+  training_subset: expert
+  manifests_dir: checkpoints/mimic_iv_ext_shd/manifests
+  normalization_stats: checkpoints/mimic_iv_ext_shd/manifests/normalization_stats.json
+  label_columns:
+  - lvef_lte_45_flag
+  - lvwt_gte_13_flag
+  - aortic_stenosis_moderate_or_greater_flag
+  - aortic_regurgitation_moderate_or_greater_flag
+  - mitral_regurgitation_moderate_or_greater_flag
+  - tricuspid_regurgitation_moderate_or_greater_flag
+  - pulmonary_regurgitation_moderate_or_greater_flag
+  - rv_systolic_dysfunction_moderate_or_greater_flag
+  - pericardial_effusion_moderate_large_flag
+  - tr_max_gte_32_flag
+  - shd_moderate_or_greater_flag
+  split_seed: 2026
+group: B
+n16_options: {}
+loss_config:
+  kind: bce
+  ranking_weight: 0.1
+ema_decay: 0.995
+schedule: cosine
+condition: FT_lr1e-4_ema0995
+description: Matched full FT of G01; all task settings retained
+selection_metric: balanced_score
+sampling: ecg_equal
+augmentation: {}
+model_name: ECGFounder-FT
+paper_note: 'End-to-end fine-tuned ECGFounder (selected on seed 2026 val: LR=1e-4,
+  EMA=0.995).'

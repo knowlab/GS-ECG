@@ -1,0 +1,16 @@
+# Patch-based 1D Transformer waveform-only baseline
+# d_model=128, nhead=4, num_layers=4, patch_size=50 (100 patches over 5000 samples)
+# ~621K parameters
+_base_: ../base.yaml
+
+model:
+  backbone: transformer
+  resnet_dropout: 0.1   # used as transformer dropout
+
+trainer:
+  epochs: 100
+  batch_size: 128
+  lr: 3.0e-4
+  weight_decay: 1.0e-2
+  loss: bce
+  output_dir: runs/mimic/baselines/transformer

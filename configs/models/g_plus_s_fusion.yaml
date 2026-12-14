@@ -1,0 +1,15 @@
+# G+S fusion: D_fusion-fitted calibrated fusion combining frozen ECGFounder (G) and DGRNet (S).
+model_name: G+S fusion
+internal_key: GS_ECG
+paper_note: Platt-calibrated per-label probability fusion of G (ECGFounder-Frozen)
+  and S (DGRNet) fit on D_fusion with L2 shrinkage.
+members:
+- ECGFounder-Frozen
+- DGRNet
+fusion_subset: T_fusion
+calibration: platt_per_label_equal_patient_weight
+alpha_selection: grid_search_0.00_to_1.00_step_0.05_with_l2_shrinkage_0.01_towards_0.5
+seeds:
+- 2026
+- 2027
+- 2028

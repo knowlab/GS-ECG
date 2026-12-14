@@ -1,0 +1,47 @@
+# Canonical repository-relative path configuration for GS-ECG.
+# All data-processing, training, analysis, and plotting scripts resolve paths relative
+# to the repository root through symbolic link mounts created by scripts/setup_symlinks.sh.
+
+project_root: .
+python_bin: python
+
+raw:
+  mimic_iv_echo: data/raw/mimic_iv_echo
+  mimic_iv_ecg: data/raw/mimic_iv_ecg
+  mimic_iv_hosp: data/raw/mimic_iv_hosp
+  echonext_mini: data/raw/echonext_mini
+
+processed:
+  mimic_iv_ext_shd_tables: data/processed/mimic_iv_ext_shd/tables
+  mimic_iv_ext_shd_splits: data/processed/mimic_iv_ext_shd/splits
+  mimic_iv_ext_shd_manifests: data/processed/mimic_iv_ext_shd/manifests
+  echonext_mini: data/processed/echonext_mini
+
+checkpoints:
+  ecgfounder_pretrained_weights: checkpoints/ecgfounder_pretrained/12_lead_ECGFounder.pth
+  ecgfounder_pretrained_sha256: ee199f3781f4ae1f732973267f003da0a759ea12bddb0dd28a77faa60aca7997
+  mimic_iv_ext_shd: checkpoints/mimic_iv_ext_shd
+  echonext_mini: checkpoints/echonext_mini
+  echonext_mini_released: checkpoints/echonext_mini_released/test_probs.npy
+  governance_locks: checkpoints/governance_locks
+  echonext_author_optional: checkpoints/echonext_author_optional
+
+manifests:
+  dir: manifests
+  echonext_mini_waveform_norm_params: manifests/echonext_mini_waveform_normalization_params.json
+  mimic_iv_ext_shd_standardization_stats: manifests/mimic_iv_ext_shd_standardization_stats.json
+  echonext_mini_standardization_stats: manifests/echonext_mini_standardization_stats.json
+
+results:
+  root: results
+  cohort_construction: results/cohort_construction
+  full_scale_benchmark: results/full_scale_benchmark
+  when_label_budget_scaling: results/when_label_budget_scaling
+  what_mechanisms: results/what_mechanisms
+  which_deployment_and_transfer: results/which_deployment_and_transfer
+  referral_triage_and_calibration: results/referral_triage_and_calibration
+
+recipes:
+  dir: configs/recipes
+  mimic_iv_ext_shd: configs/recipes/mimic_iv_ext_shd
+  echonext_mini: configs/recipes/echonext_mini

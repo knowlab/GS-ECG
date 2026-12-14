@@ -1,0 +1,14 @@
+# 1D CNN waveform-only baseline (IntroECG/4-Models/1D_CNN-pytorch)
+_base_: ../base.yaml
+
+model:
+  backbone: cnn1d
+  resnet_dropout: 0.5
+
+trainer:
+  epochs: 100
+  batch_size: 128
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  loss: bce
+  output_dir: runs/mimic/baselines/cnn1d
