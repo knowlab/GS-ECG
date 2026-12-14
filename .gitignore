@@ -1,0 +1,22 @@
+# Local environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local datasets, model weights and run outputs
+/data/
+/datasets/
+/checkpoints/
+/outputs/
+/runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
