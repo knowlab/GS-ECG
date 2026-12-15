@@ -190,31 +190,25 @@ def _run_val_smoke_evaluation(out_dir: Path, n_boot: int, seed: int) -> dict[str
     return summary
 
 
-def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str) -> dict[str, Any]:
+def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str, num_gpus: int = 4) -> dict[str, Any]:
     """Post-freeze single locked-test evaluation across MIMIC-IV-Ext-SHD and EchoNext-Mini.
 
     Runs only after a frozen Git tag exists and is explicitly confirmed on CLI.
+    Delegates the full 7-block When/What/Which locked-test suite to
+    scripts/evaluate_locked_test_when_what_which.py (using isolated GPU subprocesses
+    followed by a pure-CPU fork statistical analysis subprocess) and also writes
+    the compact full-scale anchor table locked_test_overall_summary.csv.
     """
-    import torch
-    from shd.protocol.dataset import V6MimicDataset, make_v6_loader
-    from shd.protocol.recipes import build_v6_model
+    from scripts.evaluate_locked_test_when_what_which import run_all_locked_test_phases
 
-    locks_dir = get_path("checkpoints", "governance_locks")
-    lock_info = verify_test_locks(locks_dir)
-    mimic_splits = get_path("processed", "mimic_iv_ext_shd_splits")
+    manifest = run_all_locked_test_phases(out_dir=out_dir, tag_name=tag_name, num_gpus=num_gpus)
+
+    # Also write the compact full-scale overall anchor summary table (using already authorized test split)
     mimic_manifests = get_path("processed", "mimic_iv_ext_shd_manifests")
     mimic_runs = get_path("checkpoints", "mimic_iv_ext_shd")
     en_data = get_path("processed", "echonext_mini")
     en_runs = get_path("checkpoints", "echonext_mini")
 
-    authorize_test_access(
-        mimic_manifests / "test_labels.npy",
-        caller="scripts.run_frozen_when_what_which_test_once",
-        split="test",
-        locks_dir=locks_dir,
-    )
-
-    out_dir.mkdir(parents=True, exist_ok=True)
     y_mimic_test = np.load(mimic_manifests / "test_labels.npy", allow_pickle=False).astype(np.float64)
     assert y_mimic_test.shape == (7604, K), y_mimic_test.shape
 
@@ -223,7 +217,6 @@ def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str) 
     y_en_test11 = harmonized_labels_from_echonext_metadata(en_test_meta)
     assert y_en_test11.shape == (5442, K), y_en_test11.shape
 
-    # Evaluate locked full-scale MIMIC test predictions (When/What/Which anchor)
     p_s = [np.load(mimic_runs / f"p0_core/DGRNet_seed{s}/test_probs.npy", allow_pickle=False) for s in SEEDS]
     p_g = [np.load(mimic_runs / f"p0_core/ECGFounder-Frozen_seed{s}/test_probs.npy", allow_pickle=False) for s in SEEDS]
     p_ft = [np.load(mimic_runs / f"p0_core/ECGFounder-FT_seed{s}/test_probs.npy", allow_pickle=False) for s in SEEDS]
@@ -244,7 +237,6 @@ def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str) 
         "DGRNet_x2": eval_member_bootstrap(y_mimic_test, p_sx2, pc_m, sc_m, is_pair_ensemble=True),
     }
 
-    # Evaluate locked EchoNext test predictions on harmonized 11 outcomes
     en_s = [np.load(en_runs / f"evaluation/DGRNet/seed{s}/test_probs.npy", allow_pickle=False)[:, EN_TO_11_IDX] for s in SEEDS]
     en_g = [np.load(en_runs / f"evaluation/Frozen/seed{s}/test_probs.npy", allow_pickle=False)[:, EN_TO_11_IDX] for s in SEEDS]
     en_eq = [logit_equal_fusion(pg, ps) for pg, ps in zip(en_g, en_s)]
@@ -256,7 +248,7 @@ def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str) 
     }
 
     rows = []
-    for cohort, res_map in (("MIMIC_v2_test", mimic_res), ("EchoNext_test_11shared", en_res)):
+    for cohort, res_map in (("MIMIC_test", mimic_res), ("EchoNext_test_11shared", en_res)):
         for mname, res in res_map.items():
             ci_ap = summarize_ci(res["boot_combined"][:, 2 * K + 1])
             ci_au = summarize_ci(res["boot_combined"][:, 2 * K])
@@ -274,16 +266,7 @@ def _run_locked_test_once(out_dir: Path, n_boot: int, seed: int, tag_name: str) 
             })
 
     pd.DataFrame(rows).to_csv(out_dir / "locked_test_overall_summary.csv", index=False)
-    manifest = {
-        "split": "test",
-        "tag": tag_name,
-        "n_boot": n_boot,
-        "seed": seed,
-        "locks_verified": lock_info,
-        "mimic_test_n": int(len(y_mimic_test)),
-        "echonext_test_n": int(len(y_en_test11)),
-        "outputs": ["locked_test_overall_summary.csv"],
-    }
+    manifest["outputs"] = sorted(p.name for p in out_dir.glob("*") if p.is_file())
     (out_dir / "locked_test_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
 
@@ -294,6 +277,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Verify imports, symlinks, and double locks without running inference.")
     parser.add_argument("--n-boot", type=int, default=4000)
     parser.add_argument("--seed", type=int, default=2026)
+    parser.add_argument("--num-gpus", type=int, default=4)
     parser.add_argument(
         "--confirm-frozen-tag",
         "--confirm-post-freeze-tag",
@@ -339,7 +323,7 @@ def main() -> None:
         raise PermissionError(
             f"Locked test evaluation refused: Git tag '{tag_name}' does not exist in this repository yet."
         )
-    manifest = _run_locked_test_once(args.out_dir, n_boot=args.n_boot, seed=args.seed, tag_name=tag_name)
+    manifest = _run_locked_test_once(args.out_dir, n_boot=args.n_boot, seed=args.seed, tag_name=tag_name, num_gpus=args.num_gpus)
     print(json.dumps(manifest, indent=2))
 
 

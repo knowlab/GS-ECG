@@ -1,0 +1,42 @@
+{
+  "split": "test",
+  "tag": "v1-frozen",
+  "mimic_test_n": 7604,
+  "echonext_test_n": 5442,
+  "elapsed_cpu_sec": 2926.5,
+  "outputs": [
+    "between_system_heterogeneity_test.csv",
+    "concept_matrix_11x7_test_all_budgets_cells.csv",
+    "concept_matrix_11x7_test_block_contrast_summary.csv",
+    "concept_matrix_11x7_test_positive_counts.csv",
+    "conditional_log_or_and_excess_deviance_test.csv",
+    "deployment_regret_shared11_test.csv",
+    "dual_system_test_scaling_summary.json",
+    "echonext_mini_test_native12_scaling_curves.csv",
+    "echonext_mini_test_per_finding_crossovers.csv",
+    "echonext_mini_test_rank_overlap_per_finding.csv",
+    "echonext_mini_test_same_family_contrasts.csv",
+    "echonext_mini_test_shared11_scaling_curves.csv",
+    "locked_test_manifest.json",
+    "locked_test_overall_summary.csv",
+    "mimic_iv_ext_shd_test_per_finding_crossovers.csv",
+    "mimic_iv_ext_shd_test_rank_overlap_per_finding.csv",
+    "mimic_iv_ext_shd_test_same_family_contrasts.csv",
+    "mimic_iv_ext_shd_test_scaling_curves.csv",
+    "mimic_iv_ext_shd_test_waveform_only_contrasts.csv",
+    "per_finding_holm_contrasts_and_evidence_grades_test.csv",
+    "rank_overlap_test_macro_spearman.csv",
+    "target_site_low_shot_recalibration_test.csv",
+    "target_site_zeroshot_contrasts_test.csv",
+    "voltage_restoration_test_layernorm_head_overall.csv",
+    "voltage_restoration_test_layernorm_head_per_finding.csv",
+    "voltage_restoration_test_linear_bypass_overall.csv",
+    "voltage_restoration_test_linear_bypass_per_finding.csv",
+    "voltage_restoration_test_lvwt_gap_closure.csv"
+  ],
+  "locks_verified": {
+    "plan_lock_sha256": "ef5426ed48d8567870536fe7079793111aab4169c3298c9cf5f2eaed35345d29",
+    "model_lock_sha256": "8edd39688ccf4295641640e1c85d79e122e09bef9a23ab955a20c6e132a809f4"
+  },
+  "total_elapsed_sec": 2968.5
+}
