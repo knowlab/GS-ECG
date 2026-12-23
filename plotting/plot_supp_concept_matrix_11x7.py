@@ -1,620 +1,662 @@
 #!/usr/bin/env python3
-"""Step 8: Render unified 2×4 eight-panel measured Fig. 3 (Panels A–H across n = 300, 1k,
-3k, full 30k), supplementary 4-budget S′-as-G 11×7 null figure (1×5), and combined
-6-page vector figure atlas PDF.
+"""Rebuild Supplementary Figure S1 (supp_concept_matrix_11x7.png) on MIMIC-IV-Ext-SHD locked test.
 
-Reads ONLY validation-split summary CSVs in reports_v2/core_fig_ade/.
-Strict test-split seal is enforced before and after execution.
+Reads (read-only):
+    results/locked_test_when_what_which/concept_matrix_11x7_test_all_budgets_cells.csv
+
+Verifies against Supplementary Table S7 (tab:s-concept):
+    - 54 evaluable cells per budget (5 physiologically linked, 49 unlinked; 216 total)
+
+Writes:
+    results/figures_rendered/supp_concept_matrix_11x7.png (7.20 x 8.35 in at 300 DPI)
 """
+
 from __future__ import annotations
 
-import shutil
-import subprocess
-import sys
+import argparse
+import csv
+import struct
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
+import matplotlib as mpl
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
-from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 import numpy as np
-import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.what_mechanisms.common import assert_test_seal  # noqa: E402
-WHAT_DIR = PROJECT_ROOT / "results" / "what_mechanisms"
-REPORTS_ROOT = PROJECT_ROOT / "results" / "figures_rendered"
+# ---------------------------------------------------------------------------
+# Paths & target canvas dimensions (portrait 7.20 x 8.35 in <= 8.50 in)
+# ---------------------------------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = BASE_DIR.parent
+CSV_PATH = PROJECT_ROOT / "results" / "locked_test_when_what_which" / "concept_matrix_11x7_test_all_budgets_cells.csv"
+OUT_PATH = PROJECT_ROOT / "results" / "figures_rendered" / "supp_concept_matrix_11x7.png"
 
-TARGET_BUDGETS = (300, 1000, 3000, 30161)
-BUDGET_SHORT = {300: "300", 1000: "1k", 3000: "3k", 30161: "30k"}
+DPI = 300
+FIG_W_IN = 7.20
+FIG_H_IN = 8.35
+TARGET_W_PX = int(round(FIG_W_IN * DPI))  # 2160
+TARGET_H_PX = int(round(FIG_H_IN * DPI))  # 2505
 
-FIG3_LABEL_ORDER = [
-    "LVWT", "AS", "AR", "PR",
-    "LVEF", "TR", "MR", "TRV", "RV", "SHD", "EFF",
-]
 
-CONCEPT_ORDER = [
-    "voltage_hypertrophy",
-    "rhythm_af_flutter",
-    "pacing",
-    "conduction_bbb_fasc",
-    "infarct_stt",
-    "pericarditis_ste",
-    "age_sex",
-]
+# ---------------------------------------------------------------------------
+# Typography & global Matplotlib rcParams (house style)
+# ---------------------------------------------------------------------------
+from matplotlib import font_manager as _fm
 
-CONCEPT_PLOT_LINES = {
-    "voltage_hypertrophy": "Voltage",
-    "rhythm_af_flutter": "Rhythm",
-    "pacing": "Pacing",
-    "conduction_bbb_fasc": "Conduc-\ntion",
-    "infarct_stt": "Infarct\nST-T",
-    "pericarditis_ste": "Pericard.\nSTE",
-    "age_sex": "Age /\nsex",
-}
+for _fdir, _fnames in (
+    (Path("C:/Windows/Fonts"), ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf")),
+    (Path("/usr/share/fonts/truetype/msttcorefonts"), ("Arial.ttf", "Arial_Bold.ttf", "Arial_Italic.ttf", "Arial_Bold_Italic.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf")),
+    (Path("/usr/share/fonts/truetype/liberation2"), ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LiberationSans-Italic.ttf", "LiberationSans-BoldItalic.ttf")),
+    (Path("/usr/share/fonts/truetype/liberation"), ("LiberationSans-Regular.ttf", "LiberationSans-Bold.ttf", "LiberationSans-Italic.ttf", "LiberationSans-BoldItalic.ttf")),
+):
+    if _fdir.is_dir():
+        for _fn in _fnames:
+            if (_fdir / _fn).is_file():
+                _fm.fontManager.addfont(str(_fdir / _fn))
+_avail_fonts = {f.name for f in _fm.fontManager.ttflist}
+_PRIMARY_FONT = next(
+    (f for f in ("Arial", "Liberation Sans", "Helvetica", "DejaVu Sans") if f in _avail_fonts),
+    "DejaVu Sans",
+)
+
+mpl.rcParams.update(
+    {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Liberation Sans", "Helvetica", "DejaVu Sans"],
+        "font.size": 7.2,
+        "mathtext.fontset": "custom",
+        "mathtext.rm": _PRIMARY_FONT,
+        "mathtext.it": f"{_PRIMARY_FONT}:italic",
+        "mathtext.bf": f"{_PRIMARY_FONT}:bold",
+        "axes.unicode_minus": True,
+        "svg.fonttype": "none",
+    }
+)
+
+
+# ---------------------------------------------------------------------------
+# House palette & diverging colour scale [-4, +4]
+# ---------------------------------------------------------------------------
+COL_INK = "#111827"
+COL_SUB = "#5f6875"
+COL_TICK = "#26303d"
+COL_SPINE = "#525c68"
+COL_GRID = "#e8ecf1"
+
+COL_GS_NAVY = "#1f5c99"    # G vs S strip colour in panel e
+COL_NULL_SLATE = "#606a79" # S' null strip colour in panel e
+COL_NA_FILL = "#eaedf2"    # Masked n/a cell fill
+COL_NA_TEXT = "#6b7280"    # Masked n/a cell label
 
 GS_DIV_CMAP = LinearSegmentedColormap.from_list(
     "gs_div",
     ["#1F77B4", "#8CC0DF", "#F8FAFC", "#FDB863", "#E66101"],
     N=256,
 )
+NORM_IW = TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=4.0)
 
-BLUE_S = "#1F77B4"
-ORANGE_G = "#E66101"
-PURPLE_OV = "#5E3C99"
-GREY_CEIL = "#6B7280"
+BUDGETS = (300, 1000, 3000, 30161)
+
+LABEL_ORDER = [
+    "LVWT", "AS", "AR", "PR",
+    "LVEF", "TR", "MR", "TRV", "RV", "SHD", "EFF",
+]
+
+CONCEPT_SPEC = [
+    ("voltage_hypertrophy", "Voltage"),
+    ("rhythm_af_flutter", "Rhythm"),
+    ("pacing", "Pacing"),
+    ("conduction_bbb_fasc", "Conduction"),
+    ("infarct_stt", "Infarct/ST\u2013T"),
+    ("pericarditis_ste", "Pericarditis"),
+    ("age_sex", "Age/sex"),
+]
+CONCEPT_KEYS = [k for k, _ in CONCEPT_SPEC]
+CONCEPT_LABELS = [lbl for _, lbl in CONCEPT_SPEC]
 
 
-def _setup_rc() -> None:
-    plt.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "font.size": 8.4,
-        "axes.titlesize": 9.8,
-        "axes.labelsize": 8.4,
-        "xtick.labelsize": 7.6,
-        "ytick.labelsize": 7.6,
-        "axes.edgecolor": "#4B5563",
-        "axes.linewidth": 0.75,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-    })
+# ---------------------------------------------------------------------------
+# Data loading & mandatory Table S7 assertions
+# ---------------------------------------------------------------------------
+def load_cells() -> list[dict[str, str]]:
+    if not CSV_PATH.is_file():
+        raise FileNotFoundError(f"Required CSV not found: {CSV_PATH}")
+    with CSV_PATH.open("r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
 
 
-def _draw_11x7_matrix(
+def verify_against_table_s7(rows: list[dict[str, str]]) -> None:
+    """Assert exact agreement with Supplementary Table S7 (tab:s-concept) on locked test."""
+    assert len(rows) == 308, f"Expected 308 rows (4 budgets x 77 cells), got {len(rows)}"
+
+    expected_g_sig = {300: 3, 1000: 2, 3000: 1, 30161: 4}
+    expected_sp_sig = {300: 1, 1000: 1, 3000: 0, 30161: 1}
+    expected_sd_g = {300: 2.79, 1000: 2.90, 3000: 2.54, 30161: 1.68}
+    expected_sd_sp = {300: 1.03, 1000: 1.17, 3000: 0.75, 30161: 0.62}
+
+    total_ev = 0
+    total_g_sig = 0
+    total_sp_sig = 0
+
+    for b in BUDGETS:
+        sub = [r for r in rows if int(r["n_patients"]) == b]
+        assert len(sub) == 77, f"Budget n={b}: expected 77 cells, got {len(sub)}"
+
+        ev = [r for r in sub if r["evaluable_pos_ge30"] == "True"]
+        assert len(ev) == 54, f"Budget n={b}: expected 54 evaluable cells, got {len(ev)}"
+
+        foc_ev = [r for r in ev if r["is_focal_prespec"] == "True"]
+        unlinked_ev = [r for r in ev if r["is_focal_prespec"] == "False"]
+        assert len(foc_ev) == 5 and len(unlinked_ev) == 49, (
+            f"Budget n={b}: expected 5 linked / 49 unlinked evaluable cells, "
+            f"got {len(foc_ev)} / {len(unlinked_ev)}"
+        )
+
+        g_sig = sum(1 for r in ev if r["iw_sig95"] == "True")
+        sp_sig = sum(1 for r in ev if r["iw_sprime_sig95"] == "True")
+        assert g_sig == expected_g_sig[b], (
+            f"Budget n={b}: G vs S CI-excl-0 expected {expected_g_sig[b]}, got {g_sig}"
+        )
+        assert sp_sig == expected_sp_sig[b], (
+            f"Budget n={b}: S' null CI-excl-0 expected {expected_sp_sig[b]}, got {sp_sig}"
+        )
+
+        g_vals = np.array([float(r["iw_x100"]) for r in ev], dtype=np.float64)
+        sp_vals = np.array([float(r["iw_sprime_x100"]) for r in ev], dtype=np.float64)
+        sd_g = round(float(np.std(g_vals, ddof=1)), 2)
+        sd_sp = round(float(np.std(sp_vals, ddof=1)), 2)
+        assert sd_g == expected_sd_g[b], f"Budget n={b}: SD(G vs S) expected {expected_sd_g[b]}, got {sd_g}"
+        assert sd_sp == expected_sd_sp[b], f"Budget n={b}: SD(S' null) expected {expected_sd_sp[b]}, got {sd_sp}"
+
+        total_ev += len(ev)
+        total_g_sig += g_sig
+        total_sp_sig += sp_sig
+
+    assert total_ev == 216
+    assert total_g_sig == 10
+    assert total_sp_sig == 3
+
+
+def read_png_dimensions(path: Path) -> tuple[int, int]:
+    with path.open("rb") as f:
+        header = f.read(24)
+    assert header[:8] == b"\x89PNG\r\n\x1a\n", f"Not a valid PNG file: {path}"
+    w, h = struct.unpack(">II", header[16:24])
+    return int(w), int(h)
+
+
+# ---------------------------------------------------------------------------
+# Panel drawing helpers
+# ---------------------------------------------------------------------------
+def format_cell_value(val: float, is_sig: bool) -> str:
+    s = f"{val:+.1f}"
+    if s == "-0.0":
+        s = "+0.0"
+    s = s.replace("-", "\u2212")
+    return f"{s}*" if is_sig else s
+
+
+def draw_heatmap_panel(
     ax: plt.Axes,
-    df_sub: pd.DataFrame,
+    budget_rows: list[dict[str, str]],
     val_col: str,
-    disp_col: str | None,
-    sig_col: str | None,
-    panel_title: str,
+    sig_col: str,
     show_group_labels: bool,
-    norm: TwoSlopeNorm,
 ) -> None:
-    gap = 0.36
-    row_y = [float(r) if r < 4 else float(r) + gap for r in range(len(FIG3_LABEL_ORDER))]
+    gap = 0.34
+    row_y = [float(r) if r < 4 else float(r) + gap for r in range(len(LABEL_ORDER))]
     y_max = row_y[-1] + 0.52
 
-    lookup = {(str(r["concept"]), str(r["label"])): r for _, r in df_sub.iterrows()}
+    lookup = {(r["concept"], r["label"]): r for r in budget_rows}
 
-    ax.set_xlim(-0.52, len(CONCEPT_ORDER) - 0.48)
+    ax.set_xlim(-0.52, len(CONCEPT_KEYS) - 0.48)
     ax.set_ylim(y_max, -0.52)
-    ax.set_xticks(range(len(CONCEPT_ORDER)))
-    ax.set_xticklabels([CONCEPT_PLOT_LINES[c] for c in CONCEPT_ORDER], fontsize=7.1, color="#1F2937")
+
+    ax.set_xticks(range(len(CONCEPT_KEYS)))
+    ax.set_xticklabels(
+        CONCEPT_LABELS,
+        fontsize=6.6,
+        color=COL_TICK,
+        rotation=28,
+        ha="left",
+        rotation_mode="anchor",
+    )
     ax.xaxis.tick_top()
-    ax.tick_params(axis="x", length=0, pad=3.2)
+    ax.tick_params(axis="x", length=0, pad=2.2)
+
     ax.set_yticks(row_y)
-    ax.set_yticklabels(FIG3_LABEL_ORDER, fontsize=7.6, color="#1F2937")
-    ax.tick_params(axis="y", length=0, pad=3.8)
+    ax.set_yticklabels(LABEL_ORDER, fontsize=6.8, color=COL_TICK)
+    ax.tick_params(axis="y", length=0, pad=3.0)
+
     for sp in ax.spines.values():
         sp.set_visible(False)
 
-    ax.set_title(panel_title, loc="left", fontsize=10.0, fontweight="bold", pad=26, color="#111827")
-
-    for r_idx, lab in enumerate(FIG3_LABEL_ORDER):
+    for r_idx, lab in enumerate(LABEL_ORDER):
         yc = row_y[r_idx]
-        for c_idx, concept in enumerate(CONCEPT_ORDER):
+        for c_idx, concept in enumerate(CONCEPT_KEYS):
             rec = lookup[(concept, lab)]
-            is_ev = bool(rec["evaluable_pos_ge30"])
+            is_ev = rec["evaluable_pos_ge30"] == "True"
             if is_ev:
                 val = float(rec[val_col])
-                fc = GS_DIV_CMAP(norm(np.clip(val, -4.0, 4.0)))
-                if disp_col is not None and pd.notna(rec[disp_col]):
-                    txt = str(rec[disp_col])
-                    is_sig = "*" in txt
-                else:
-                    is_sig = bool(rec[sig_col]) if sig_col is not None else False
-                    txt = f"{val:+.1f}{'*' if is_sig else ''}"
-                    if txt in ("-0.0", "-0.0*"):
-                        txt = txt.replace("-0.0", "+0.0")
-                tcol = "#FFFFFF" if abs(val) >= 2.85 else "#111827"
+                is_sig = rec[sig_col] == "True"
+                fc = GS_DIV_CMAP(NORM_IW(np.clip(val, -4.0, 4.0)))
+                txt = format_cell_value(val, is_sig)
+                tcol = "#ffffff" if abs(val) >= 2.85 else COL_INK
                 fw = "bold" if is_sig else "normal"
             else:
-                fc = "#E5E7EB"
+                fc = COL_NA_FILL
                 txt = "n/a"
-                tcol = "#6B7280"
+                tcol = COL_NA_TEXT
                 fw = "normal"
 
             rect = Rectangle(
-                (c_idx - 0.5, yc - 0.5), 1.0, 1.0,
-                facecolor=fc, edgecolor="#FFFFFF", linewidth=0.9, zorder=2,
+                (c_idx - 0.5, yc - 0.5),
+                1.0,
+                1.0,
+                facecolor=fc,
+                edgecolor="#ffffff",
+                linewidth=0.85,
+                zorder=2.0,
             )
             ax.add_patch(rect)
-            ax.text(c_idx, yc, txt, ha="center", va="center", fontsize=6.7, color=tcol, fontweight=fw, zorder=3)
+            ax.text(
+                c_idx,
+                yc,
+                txt,
+                ha="center",
+                va="center",
+                fontsize=6.4,
+                color=tcol,
+                fontweight=fw,
+                zorder=3.0,
+            )
 
-            bstyle = str(rec["focal_box_style"])
+            bstyle = rec["focal_box_style"]
             if bstyle in ("solid", "dashed"):
-                ls = "-" if bstyle == "solid" else "--"
-                lw = 1.45 if bstyle == "solid" else 1.15
+                ls = "-" if bstyle == "solid" else (0, (2.6, 1.8))
+                lw = 1.25 if bstyle == "solid" else 1.05
                 box = Rectangle(
-                    (c_idx - 0.482, yc - 0.482), 0.964, 0.964,
-                    fill=False, edgecolor="#111827", linewidth=lw, linestyle=ls, zorder=5,
+                    (c_idx - 0.48, yc - 0.48),
+                    0.96,
+                    0.96,
+                    fill=False,
+                    edgecolor=COL_INK,
+                    linewidth=lw,
+                    linestyle=ls,
+                    zorder=5.0,
                 )
                 ax.add_patch(box)
 
-    ax.axhline(3.5 + gap / 2.0, color="#CBD5E1", linewidth=0.95, zorder=4)
+    ax.axhline(3.5 + gap / 2.0, color="#cbd5e1", linewidth=0.85, zorder=4.0)
+
     if show_group_labels:
-        ax.text(-1.28, 1.5, "structural", rotation=90, ha="center", va="center", fontsize=7.8, color="#4B5563")
-        ax.text(-1.28, 7.0 + gap, "function / haemodynamic", rotation=90, ha="center", va="center", fontsize=7.8, color="#4B5563")
-
-
-def render_fig3_abcdefgh(
-    df_cells: pd.DataFrame,
-    df_block_sum: pd.DataFrame,
-    df_block_boot: pd.DataFrame,
-    df_t4: pd.DataFrame,
-    df_e_mac: pd.DataFrame,
-    df_e_pl: pd.DataFrame,
-) -> tuple[Path, Path]:
-    _setup_rc()
-    fig = plt.figure(figsize=(21.8, 11.6), dpi=300, facecolor="#FFFFFF")
-    gs = GridSpec(
-        2, 4, figure=fig,
-        height_ratios=[1.26, 0.94],
-        width_ratios=[1.04, 1.00, 1.00, 1.00],
-        left=0.048, right=0.988, top=0.835, bottom=0.058,
-        hspace=0.50, wspace=0.22,
-    )
-
-    ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1])
-    ax_c = fig.add_subplot(gs[0, 2])
-    ax_d = fig.add_subplot(gs[0, 3])
-
-    gs_e = gs[1, 0].subgridspec(1, 2, width_ratios=[1.46, 0.94], wspace=0.07)
-    ax_e_traj = fig.add_subplot(gs_e[0, 0])
-    ax_e_hist = fig.add_subplot(gs_e[0, 1], sharey=ax_e_traj)
-
-    ax_f = fig.add_subplot(gs[1, 1])
-    ax_g = fig.add_subplot(gs[1, 2])
-    ax_h = fig.add_subplot(gs[1, 3])
-
-    # Title & Subtitle
-    fig.text(
-        0.018, 0.974,
-        "Fig. 3   What G and S each bring",
-        fontsize=14.4, fontweight="bold", color="#111827", ha="left", va="top",
-    )
-    fig.text(
-        0.018, 0.943,
-        "All eight panels measured on validation splits under strict protocol (zero val early stopping; MIMIC-IV-Ext-SHD v2 val n = 7,603; "
-        "Panel H includes EchoNext val n = 4,626; exploratory; test strictly sealed).\n"
-        "Top (A–D): stratum-interaction Iw × 100 = (ΔW₁ − ΔW₀) × 100 across 11 labels × 7 independent ECG concepts at n = 300 (R=5), 1k (R=3), 3k (R=3), "
-        "and full 30k (R=3) (pos < 30 marked n/a; boxes = 6 pre-specified pairs; * 95% CI excludes 0, B = 2,000).",
-        fontsize=8.1, color="#4B5563", ha="left", va="top", linespacing=1.35,
-    )
-
-    norm = TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=4.0)
-
-    # Top Row: Panels A–D (4 budgets: 300, 1k, 3k, full 30k)
-    _draw_11x7_matrix(
-        ax_a, df_cells[df_cells["n_patients"] == 300],
-        val_col="iw_x100", disp_col="iw_display_x100", sig_col="iw_sig95",
-        panel_title="A   n = 300", show_group_labels=True, norm=norm,
-    )
-    _draw_11x7_matrix(
-        ax_b, df_cells[df_cells["n_patients"] == 1000],
-        val_col="iw_x100", disp_col="iw_display_x100", sig_col="iw_sig95",
-        panel_title="B   n = 1k", show_group_labels=False, norm=norm,
-    )
-    _draw_11x7_matrix(
-        ax_c, df_cells[df_cells["n_patients"] == 3000],
-        val_col="iw_x100", disp_col="iw_display_x100", sig_col="iw_sig95",
-        panel_title="C   n = 3k", show_group_labels=False, norm=norm,
-    )
-    _draw_11x7_matrix(
-        ax_d, df_cells[df_cells["n_patients"] == 30161],
-        val_col="iw_x100", disp_col="iw_display_x100", sig_col="iw_sig95",
-        panel_title="D   full (30k)", show_group_labels=False, norm=norm,
-    )
-
-    # Shared compact colorbar centered beneath A–D in inter-row margin
-    pos_a = ax_a.get_position()
-    pos_d = ax_d.get_position()
-    cbar_w = 0.24
-    cbar_x = 0.5 * (pos_a.x0 + pos_d.x1) - cbar_w / 2.0
-    cbar_y = pos_a.y0 - 0.036
-    cbar_ax = fig.add_axes([cbar_x, cbar_y, cbar_w, 0.0145])
-    sm = plt.cm.ScalarMappable(cmap=GS_DIV_CMAP, norm=norm)
-    sm.set_array([])
-    cb = fig.colorbar(sm, cax=cbar_ax, orientation="horizontal", ticks=[-4, -2, 0, 2, 4])
-    cb.ax.set_xticklabels(["−4 (S better)", "−2", "0", "+2", "+4 (G better)"], fontsize=7.5, color="#374151")
-    cb.ax.tick_params(length=2.5, pad=2)
-    cb.outline.set_linewidth(0.55)
-    cb.outline.set_edgecolor("#64748B")
-    cb.set_label("Iw × 100  (AUROC percentage points)", fontsize=7.6, color="#374151", labelpad=2)
-
-    # Panel E: Split Panel (Left = 4-budget block contrast trajectory vs S' null 95% band; Right = 30k S' null histogram)
-    dir_rows = df_block_sum[df_block_sum["contrast_type"] == "direction_aligned"].set_index("n_patients")
-    raw_rows = df_block_sum[df_block_sum["contrast_type"] == "raw_signed"].set_index("n_patients")
-    b30 = df_block_boot[df_block_boot["n_patients"] == 30161]
-
-    xs = np.arange(len(TARGET_BUDGETS), dtype=np.float64)
-    g_dir = np.array([float(dir_rows.loc[n, "g_block_point_x100"]) for n in TARGET_BUDGETS])
-    g_dir_lo = np.array([float(dir_rows.loc[n, "g_block_ci95_lo_x100"]) for n in TARGET_BUDGETS])
-    g_dir_hi = np.array([float(dir_rows.loc[n, "g_block_ci95_hi_x100"]) for n in TARGET_BUDGETS])
-    g_raw = np.array([float(raw_rows.loc[n, "g_block_point_x100"]) for n in TARGET_BUDGETS])
-    sp_direct = np.array([float(dir_rows.loc[n, "sprime_direct_point_x100"]) for n in TARGET_BUDGETS])
-    null_lo = np.array([float(dir_rows.loc[n, "sprime_sym_null_q025_x100"]) for n in TARGET_BUDGETS])
-    null_hi = np.array([float(dir_rows.loc[n, "sprime_sym_null_q975_x100"]) for n in TARGET_BUDGETS])
-
-    ymin = min(-4.6, float(np.min(g_dir_lo)) - 0.55)
-    ymax = max(3.0, float(np.max(g_dir_hi)) + 0.65)
-
-    ax_e_traj.fill_between(xs, null_lo, null_hi, color="#D1D5DB", alpha=0.65, zorder=1, label="S′↔S 95% null")
-    ax_e_traj.axhline(0.0, color="#9CA3AF", lw=0.8, ls="--", zorder=2)
-    ax_e_traj.plot(xs, sp_direct, color="#6B7280", lw=1.1, ls=":", marker=".", ms=4.0, zorder=3, label="S2−S direct")
-    ax_e_traj.errorbar(
-        xs, g_dir, yerr=[g_dir - g_dir_lo, g_dir_hi - g_dir],
-        color=ORANGE_G, lw=2.0, marker="o", ms=5.0, capsize=3.0, zorder=5,
-        label="dir-aligned (95% CI)",
-    )
-    ax_e_traj.plot(
-        xs, g_raw, color="#D97706", lw=1.35, ls="--",
-        marker="s", ms=4.2, markerfacecolor="#FFFFFF", markeredgecolor="#D97706", markeredgewidth=1.1,
-        zorder=4, label="raw signed Iw",
-    )
-
-    for xi, yi in zip(xs, g_dir):
-        dx = 0.09 if xi < 2.5 else -0.09
-        ha = "left" if xi < 2.5 else "right"
-        dy = 0.22 if yi >= 0 else -0.26
-        va = "bottom" if yi >= 0 else "top"
-        ax_e_traj.text(
-            xi + dx, yi + dy, f"{yi:+.2f}",
-            fontsize=6.6, color="#B44100", fontweight="bold", ha=ha, va=va,
-            bbox=dict(boxstyle="round,pad=0.12", facecolor="#FFFFFF", edgecolor="none", alpha=0.82),
-            zorder=6,
+        ax.text(
+            -1.46,
+            1.5,
+            "structural",
+            rotation=90,
+            ha="center",
+            va="center",
+            fontsize=6.7,
+            color=COL_SUB,
+            clip_on=False,
+        )
+        ax.text(
+            -1.46,
+            7.0 + gap,
+            "functional and\nhaemodynamic",
+            rotation=90,
+            ha="center",
+            va="center",
+            fontsize=6.7,
+            color=COL_SUB,
+            linespacing=1.05,
+            clip_on=False,
         )
 
-    ax_e_traj.set_xticks(xs)
-    ax_e_traj.set_xticklabels([BUDGET_SHORT[n] for n in TARGET_BUDGETS], fontsize=7.6)
-    ax_e_traj.set_xlim(-0.35, 3.38)
-    ax_e_traj.set_ylim(ymin, ymax)
-    ax_e_traj.set_xlabel("labelled patients (n)", fontsize=8.3, color="#1F2937")
-    ax_e_traj.set_ylabel("Block contrast × 100 (linked − unlinked)", fontsize=8.1, color="#1F2937")
-    ax_e_traj.set_title(
-        "E   Block test across n vs S′-as-G null\n      (5 evaluable focal vs 45 unlinked)",
-        loc="left", fontsize=9.4, fontweight="bold", pad=10, color="#111827",
-    )
-    ax_e_traj.spines["top"].set_visible(False)
-    ax_e_traj.spines["right"].set_visible(False)
-    ax_e_traj.grid(axis="y", color="#F1F5F9", linewidth=0.7, zorder=0)
-    ax_e_traj.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="#E5E7EB", fontsize=6.3)
 
-    # Right sub-panel of E: full (30k) S'-as-G 2,000-draw horizontal null histogram
-    null_sym_30 = b30["sprime_sym_null_dir_aligned_x100"].to_numpy(dtype=np.float64)
-    null_dir_30 = b30["sprime_direct_dir_aligned_x100"].to_numpy(dtype=np.float64)
-    obs_30_dir = float(dir_rows.loc[30161, "g_block_point_x100"])
-    obs_30_lo = float(dir_rows.loc[30161, "g_block_ci95_lo_x100"])
-    obs_30_hi = float(dir_rows.loc[30161, "g_block_ci95_hi_x100"])
-    obs_30_raw = float(raw_rows.loc[30161, "g_block_point_x100"])
-    p30_sym = float(dir_rows.loc[30161, "p_emp_vs_sym_null_twosided"])
+def draw_dispersion_panel(ax: plt.Axes, rows: list[dict[str, str]]) -> None:
+    """Draw Panel e: cellwise dispersion across all 4 budgets (G vs S and S' null)."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(COL_SPINE)
+    ax.spines["bottom"].set_color(COL_SPINE)
+    ax.spines["left"].set_linewidth(0.8)
+    ax.spines["bottom"].set_linewidth(0.8)
 
-    bins = np.linspace(ymin + 0.2, ymax - 0.2, 46)
-    ax_e_hist.hist(null_sym_30, bins=bins, orientation="horizontal", color="#D1D5DB", edgecolor="#9CA3AF", lw=0.35, alpha=0.92)
-    ax_e_hist.hist(null_dir_30, bins=bins, orientation="horizontal", histtype="step", color="#4B5563", lw=1.1, ls=":")
-    ax_e_hist.axhline(0.0, color="#9CA3AF", lw=0.8, ls="--", zorder=2)
-    ax_e_hist.axhspan(obs_30_lo, obs_30_hi, color=ORANGE_G, alpha=0.11, zorder=1)
-    ax_e_hist.axhline(obs_30_dir, color=ORANGE_G, lw=2.0, zorder=5)
-    ax_e_hist.axhline(obs_30_raw, color="#D97706", lw=1.2, ls="--", zorder=4)
+    # Top-to-bottom order: n = 300, 1,000, 3,000, 30,161
+    # Use inverted y-axis so y=0 is top and y increases downward
+    pair_pitch = 1.32
+    strip_offset = 0.44
 
-    hxmax = ax_e_hist.get_xlim()[1] * 1.15
-    ax_e_hist.set_xlim(0.0, hxmax)
-    ax_e_hist.spines["top"].set_visible(False)
-    ax_e_hist.spines["right"].set_visible(False)
-    ax_e_hist.tick_params(axis="y", labelleft=False, length=0)
-    ax_e_hist.set_xlabel("30k null\n(B = 2,000)", fontsize=7.6, color="#374151")
-    ax_e_hist.text(
-        hxmax * 0.05, obs_30_dir + 0.16,
-        f"full (30k):\n{obs_30_dir:+.2f}\n(p={p30_sym:.3f})",
-        fontsize=6.6, color="#B44100", fontweight="bold", ha="left", va="bottom",
-        bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor="none", alpha=0.85),
-    )
-
-    # Panel F: Task 4 LVWT AUPRC vs n (S, G, G + 12-lead uV DirectAmpHead)
-    t4 = df_t4.sort_values("n_patients")
-    x_n = t4["n_patients"].to_numpy(dtype=np.float64)
-    y_s = t4["S_lvwt_auprc"].to_numpy(dtype=np.float64)
-    y_g = t4["G_base_lvwt_auprc"].to_numpy(dtype=np.float64)
-    y_amp = t4["G_amp12_direct_lvwt_auprc"].to_numpy(dtype=np.float64)
-
-    ax_f.plot(x_n, y_s, color=BLUE_S, lw=2.0, marker="o", ms=4.8, label="S", zorder=4)
-    ax_f.plot(x_n, y_g, color=ORANGE_G, lw=2.0, marker="o", ms=4.8, label="G", zorder=3)
-    ax_f.plot(
-        x_n, y_amp, color=ORANGE_G, lw=1.75, ls="--",
-        marker="D", ms=4.8, markerfacecolor="#FFFFFF", markeredgecolor=ORANGE_G, markeredgewidth=1.4,
-        label="G + 12-lead µV amplitude", zorder=5,
-    )
-    ax_f.set_xscale("log")
-    ax_f.set_xticks([100, 300, 1000, 3000, 10000, 30161])
-    ax_f.set_xticklabels(["100", "300", "1k", "3k", "10k", "30k"])
-    ax_f.set_xlim(75, 42000)
-    ax_f.set_ylim(0.295, 0.482)
-    ax_f.set_xlabel("labelled patients (n)", fontsize=8.3, color="#1F2937")
-    ax_f.set_ylabel("LVWT AUPRC", fontsize=8.3, color="#1F2937")
-    ax_f.set_title(
-        "F   Signal: S's LVWT edge is partly absolute voltage,\n      mostly morphology",
-        loc="left", fontsize=9.4, fontweight="bold", pad=10, color="#111827",
-    )
-    ax_f.spines["top"].set_visible(False)
-    ax_f.spines["right"].set_visible(False)
-    ax_f.grid(True, which="major", color="#F1F5F9", linewidth=0.7)
-    ax_f.tick_params(which="minor", length=0)
-    ax_f.annotate(
-        "amplitude closes\n27–40% of the gap",
-        xy=(30161.0, float(y_amp[-1])),
-        xytext=(120.0, 0.453),
-        fontsize=7.5, color="#374151", ha="left", va="center",
-        arrowprops=dict(arrowstyle="->", color="#6B7280", lw=1.0, shrinkA=4, shrinkB=5),
-    )
-    ax_f.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="#E5E7EB", fontsize=7.4)
-
-    # Panel G: Macro-11 Spearman rho(G, S) vs same-family ceiling rho(S, S')
-    em = df_e_mac[df_e_mac["cohort_mode"] == "MIMIC_strict"].sort_values("n_patients")
-    xe = em["n_patients"].to_numpy(dtype=np.float64)
-    rho_gs = em["rho_G_S"].to_numpy(dtype=np.float64)
-    rho_ss = em["rho_S_S2"].to_numpy(dtype=np.float64)
-
-    ax_g.fill_between(xe, rho_gs, rho_ss, color="#DDD6FE", alpha=0.45, zorder=1)
-    ax_g.plot(
-        xe, rho_ss, color=GREY_CEIL, lw=1.8, ls=":",
-        marker="o", ms=4.5, label="ρ(S,S′): same-family ceiling", zorder=3,
-    )
-    ax_g.plot(
-        xe, rho_gs, color=PURPLE_OV, lw=2.1, ls="-",
-        marker="o", ms=4.8, label="ρ(G,S)", zorder=4,
-    )
-    gap_30k = float(rho_ss[-1] - rho_gs[-1])
-    ax_g.annotate(
-        "", xy=(30161.0, float(rho_ss[-1]) - 0.008), xytext=(30161.0, float(rho_gs[-1]) + 0.008),
-        arrowprops=dict(arrowstyle="<->", color=PURPLE_OV, lw=1.0),
-    )
-    ax_g.text(
-        21500.0, 0.5 * (float(rho_ss[-1]) + float(rho_gs[-1])),
-        f"gap {gap_30k:.2f}",
-        fontsize=7.8, color=PURPLE_OV, fontweight="bold", ha="right", va="center",
-    )
-    ax_g.set_xscale("log")
-    ax_g.set_xticks([100, 300, 1000, 3000, 10000, 30161])
-    ax_g.set_xticklabels(["100", "300", "1k", "3k", "10k", "30k"])
-    ax_g.set_xlim(75, 42000)
-    ax_g.set_ylim(0.30, 1.02)
-    ax_g.set_xlabel("labelled patients (n)", fontsize=8.3, color="#1F2937")
-    ax_g.set_ylabel("Spearman ρ (macro, 11 labels)", fontsize=8.3, color="#1F2937")
-    ax_g.set_title(
-        "G   Overlap: G and S agree more as n grows,\n      but not fully",
-        loc="left", fontsize=9.4, fontweight="bold", pad=10, color="#111827",
-    )
-    ax_g.spines["top"].set_visible(False)
-    ax_g.spines["right"].set_visible(False)
-    ax_g.grid(True, which="major", color="#F1F5F9", linewidth=0.7)
-    ax_g.tick_params(which="minor", length=0)
-    ax_g.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="#E5E7EB", fontsize=7.4)
-
-    # Panel H: Conditional log-OR(G | S) full-data dumbbell (MIMIC vs EchoNext)
-    pl_m = df_e_pl[(df_e_pl["cohort_mode"] == "MIMIC_strict") & (df_e_pl["n_patients"] == 30161)].set_index("label")
-    pl_e = df_e_pl[(df_e_pl["cohort_mode"] == "EchoNext") & (df_e_pl["n_patients"] == 26218)].set_index("label")
-
-    gap_h = 0.36
-    row_yh = [float(r) if r < 4 else float(r) + gap_h for r in range(len(FIG3_LABEL_ORDER))]
-    for idx, lab in enumerate(FIG3_LABEL_ORDER):
-        y = row_yh[idx]
-        vm = float(pl_m.loc[lab, "cond_logOR_G_given_S"])
-        ve = float(pl_e.loc[lab, "cond_logOR_G_given_S"])
-        ax_h.plot([vm, ve], [y, y], color="#CBD5E1", lw=2.0, zorder=2)
-        ax_h.scatter([vm], [y], color=BLUE_S, marker="o", s=36, zorder=4, label="MIMIC" if idx == 0 else None)
-        ax_h.scatter([ve], [y], color=ORANGE_G, marker="s", s=34, zorder=4, label="EchoNext" if idx == 0 else None)
-
-    ax_h.axhline(3.5 + gap_h / 2.0, color="#CBD5E1", linewidth=0.9, zorder=1)
-    ax_h.set_yticks(row_yh)
-    ax_h.set_yticklabels(FIG3_LABEL_ORDER, fontsize=7.7, color="#1F2937")
-    ax_h.set_ylim(row_yh[-1] + 0.65, -0.65)
-    ax_h.set_xlim(0.20, 0.96)
-    ax_h.set_xlabel("log-OR of G given S (full data)", fontsize=8.3, color="#1F2937")
-    ax_h.set_title(
-        "H   Question: G's independent signal is\n      largest for LVEF, TR, RV, SHD",
-        loc="left", fontsize=9.4, fontweight="bold", pad=10, color="#111827",
-    )
-    ax_h.spines["top"].set_visible(False)
-    ax_h.spines["right"].set_visible(False)
-    ax_h.grid(axis="x", color="#F1F5F9", linewidth=0.7, zorder=0)
-    ax_h.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="#E5E7EB", fontsize=7.4)
-
-    out_pdf = REPORTS_ROOT / "Figure_Fig3_What_G_and_S_Bring_ABCDEF.pdf"
-    out_png = REPORTS_ROOT / "Figure_Fig3_What_G_and_S_Bring_ABCDEF.png"
-    REPORTS_ROOT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_pdf, bbox_inches="tight")
-    fig.savefig(out_png, dpi=300, bbox_inches="tight")
-    plt.close(fig)
-
-    REPORTS_ROOT.mkdir(parents=True, exist_ok=True)
-    return out_pdf, out_png
-
-
-def render_supp_sprime_null(df_cells: pd.DataFrame) -> tuple[Path, Path]:
-    _setup_rc()
-    fig = plt.figure(figsize=(22.2, 6.2), dpi=300, facecolor="#FFFFFF")
-    gs = GridSpec(
-        1, 5, figure=fig,
-        width_ratios=[1.04, 1.00, 1.00, 1.00, 1.12],
-        left=0.045, right=0.988, top=0.755, bottom=0.145,
-        wspace=0.23,
-    )
-    ax_m = [fig.add_subplot(gs[0, i]) for i in range(4)]
-    ax_e = fig.add_subplot(gs[0, 4])
-
-    fig.text(
-        0.018, 0.962,
-        "Supplementary Fig.   S′-as-G Same-Family Null Control Across All Four Budgets (11 Labels × 7 Concepts)",
-        fontsize=13.2, fontweight="bold", color="#111827", ha="left", va="top",
-    )
-    fig.text(
-        0.018, 0.908,
-        "Replacing generalist G with an independent-seed specialist S′ (DGRNet seed S2) across n = 300, 1k, 3k, and full 30k under the identical [−4, +4] color scale "
-        "collapses cellwise Iw tightly around zero as n grows, confirming that Fig. 3 A–D patterns reflect cross-family differences rather than seed noise.",
-        fontsize=8.1, color="#4B5563", ha="left", va="top",
-    )
-
-    norm = TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=4.0)
-    titles = ["A   S′-as-G null, n = 300", "B   S′-as-G null, n = 1k", "C   S′-as-G null, n = 3k", "D   S′-as-G null, full (30k)"]
-    for idx, (ax, n_pat, title) in enumerate(zip(ax_m, TARGET_BUDGETS, titles)):
-        _draw_11x7_matrix(
-            ax, df_cells[df_cells["n_patients"] == n_pat],
-            val_col="iw_sprime_x100", disp_col=None, sig_col="iw_sprime_sig95",
-            panel_title=title, show_group_labels=(idx == 0), norm=norm,
-        )
-
-    pos_0 = ax_m[0].get_position()
-    pos_3 = ax_m[3].get_position()
-    cbar_w = 0.24
-    cbar_x = 0.5 * (pos_0.x0 + pos_3.x1) - cbar_w / 2.0
-    cbar_ax = fig.add_axes([cbar_x, 0.052, cbar_w, 0.024])
-    sm = plt.cm.ScalarMappable(cmap=GS_DIV_CMAP, norm=norm)
-    sm.set_array([])
-    cb = fig.colorbar(sm, cax=cbar_ax, orientation="horizontal", ticks=[-4, -2, 0, 2, 4])
-    cb.ax.set_xticklabels(["−4 (S better)", "−2", "0", "+2", "+4 (S′ better)"], fontsize=7.4, color="#374151")
-    cb.outline.set_linewidth(0.55)
-    cb.set_label("Iw (S′ vs S) × 100  (same scale as Fig. 3 A–D)", fontsize=7.6, color="#374151", labelpad=2)
-
-    # Panel E: Dispersion of all 50 evaluable cells across all 4 budgets (G vs S paired against S' vs S)
-    groups = []
-    for n_pat, lbl, col_g in (
-        (30161, "30k", ORANGE_G),
-        (3000, "3k", "#D97706"),
-        (1000, "1k", BLUE_S),
-        (300, "300", "#0284C7"),
-    ):
-        ev = df_cells[(df_cells["n_patients"] == n_pat) & (df_cells["evaluable_pos_ge30"])]
-        groups.append((f"G vs S ({lbl})", ev, "iw_x100", col_g))
-        groups.append((f"S′ null ({lbl})", ev, "iw_sprime_x100", GREY_CEIL))
+    y_ticks: list[float] = []
+    y_labels: list[str] = []
+    y_label_colors: list[str] = []
 
     rng = np.random.default_rng(202612)
-    y_positions = [7.2, 6.3, 5.1, 4.2, 3.0, 2.1, 0.9, 0.0]
-    x_clip_lo, x_clip_hi = -6.8, 6.8
 
-    ax_e.axvline(0.0, color="#94A3B8", lw=0.9, ls="--", zorder=1)
-    for y0, (_, sub_df, col, color) in zip(y_positions, groups):
-        vals = sub_df[col].to_numpy(dtype=np.float64)
-        is_foc = sub_df["is_focal_prespec"].to_numpy(dtype=bool)
-        q25, med, q75 = np.percentile(vals, [25, 50, 75])
-        ax_e.plot([np.clip(q25, x_clip_lo, x_clip_hi), np.clip(q75, x_clip_lo, x_clip_hi)], [y0, y0], color=color, lw=4.5, alpha=0.35, solid_capstyle="round", zorder=2)
-        ax_e.scatter([med], [y0], color="#111827", marker="|", s=105, lw=1.8, zorder=5)
+    ax.axvline(0.0, color=COL_SPINE, linewidth=0.85, linestyle=(0, (3.6, 2.6)), zorder=1.2)
 
-        jit = rng.uniform(-0.16, 0.16, size=len(vals))
-        in_rng = (vals >= x_clip_lo) & (vals <= x_clip_hi)
-        ax_e.scatter(vals[(~is_foc) & in_rng], y0 + jit[(~is_foc) & in_rng], color=color, alpha=0.58, s=14, edgecolor="none", zorder=3)
-        ax_e.scatter(
-            vals[is_foc & in_rng], y0 + jit[is_foc & in_rng], color=color, s=34,
-            edgecolor="#111827", linewidth=0.9, zorder=4,
+    for b_idx, b in enumerate(BUDGETS):
+        ev = [r for r in rows if int(r["n_patients"]) == b and r["evaluable_pos_ge30"] == "True"]
+        y_base = b_idx * pair_pitch
+        y_g = y_base
+        y_sp = y_base + strip_offset
+
+        if b_idx > 0:
+            y_div = y_base - 0.5 * (pair_pitch - strip_offset)
+            ax.axhline(y_div, color=COL_GRID, linewidth=0.7, zorder=0.6)
+
+        # Budget group label on far left
+        ax.text(
+            -13.9,
+            0.5 * (y_g + y_sp),
+            f"n = {b:,}",
+            ha="left",
+            va="center",
+            fontsize=7.1,
+            fontweight="bold",
+            color=COL_INK,
+            clip_on=False,
         )
-        if np.any(vals > x_clip_hi):
-            ax_e.scatter([x_clip_hi], [y0], marker=">", color=color, edgecolor="#111827", lw=0.6, s=36, zorder=5)
-        if np.any(vals < x_clip_lo):
-            ax_e.scatter([x_clip_lo], [y0], marker="<", color=color, edgecolor="#111827", lw=0.6, s=36, zorder=5)
 
-        sd_val = float(np.std(vals, ddof=1))
-        ax_e.text(10.1, y0, f"SD {sd_val:.2f}", fontsize=6.8, color="#374151", va="center", ha="right")
+        for y0, strip_lbl, col_name, color in (
+            (y_g, "G vs S", "iw_x100", COL_GS_NAVY),
+            (y_sp, "S\u2032 null", "iw_sprime_x100", COL_NULL_SLATE),
+        ):
+            y_ticks.append(y0)
+            y_labels.append(strip_lbl)
+            y_label_colors.append(color)
 
-    ax_e.set_yticks(y_positions)
-    ax_e.set_yticklabels([g[0] for g in groups], fontsize=7.4, color="#1F2937")
-    ax_e.set_xlim(-7.4, 10.4)
-    ax_e.set_xticks([-6, -4, -2, 0, 2, 4, 6])
-    ax_e.set_ylim(-1.45, 7.85)
-    ax_e.set_xlabel("Cellwise Iw × 100 (50 evaluable cells; triangles = |Iw|>6.8)", fontsize=7.6, color="#1F2937")
-    ax_e.set_title("E   Cellwise dispersion across n", loc="left", fontsize=10.0, fontweight="bold", pad=26, color="#111827")
-    ax_e.spines["top"].set_visible(False)
-    ax_e.spines["right"].set_visible(False)
-    ax_e.grid(axis="x", color="#F1F5F9", linewidth=0.7, zorder=0)
+            vals = np.array([float(r[col_name]) for r in ev], dtype=np.float64)
+            is_foc = np.array([r["is_focal_prespec"] == "True" for r in ev], dtype=bool)
 
-    legend_handles = [
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#64748B", markeredgecolor="#111827", ms=5.5, lw=0, label="5 evaluable focal pairs"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#94A3B8", alpha=0.65, ms=4.5, lw=0, label="45 unlinked cells"),
-        Line2D([0], [0], color="#64748B", lw=4.0, alpha=0.35, label="IQR & median"),
+            q25, med, q75 = np.percentile(vals, [25, 50, 75])
+            ax.plot(
+                [q25, q75],
+                [y0, y0],
+                color=color,
+                linewidth=4.2,
+                alpha=0.28,
+                solid_capstyle="round",
+                zorder=2.0,
+            )
+            ax.scatter(
+                [med],
+                [y0],
+                color=COL_INK,
+                marker="|",
+                s=68,
+                linewidths=1.6,
+                zorder=5.0,
+            )
+
+            jit = rng.uniform(-0.11, 0.11, size=len(vals))
+            ax.scatter(
+                vals[~is_foc],
+                y0 + jit[~is_foc],
+                color=color,
+                alpha=0.55,
+                s=13,
+                edgecolors="none",
+                zorder=3.0,
+            )
+            ax.scatter(
+                vals[is_foc],
+                y0 + jit[is_foc],
+                color=color,
+                alpha=0.95,
+                s=27,
+                edgecolors=COL_INK,
+                linewidths=0.85,
+                zorder=4.0,
+            )
+
+            sd_val = float(np.std(vals, ddof=1))
+            ax.text(
+                15.05,
+                y0,
+                f"SD {sd_val:.2f}",
+                ha="left",
+                va="center",
+                fontsize=6.8,
+                fontweight="bold" if col_name == "iw_x100" else "normal",
+                color=color if col_name == "iw_x100" else COL_SUB,
+                clip_on=False,
+            )
+
+    ax.set_xlim(-9.6, 14.6)
+    ax.set_ylim(3 * pair_pitch + strip_offset + 0.48, -0.48)
+
+    xticks = [-8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 12, 14]
+    xtick_labels = [
+        f"\u2212{abs(t)}" if t < 0 else (f"+{t}" if t > 0 else "0")
+        for t in xticks
     ]
-    ax_e.legend(handles=legend_handles, loc="lower left", ncol=2, frameon=True, facecolor="#FFFFFF", framealpha=0.92, edgecolor="#E5E7EB", fontsize=6.0)
+    ax.set_xticks(xticks, xtick_labels)
+    ax.set_yticks(y_ticks, y_labels)
+    ax.tick_params(
+        axis="x",
+        direction="out",
+        length=3.2,
+        width=0.8,
+        colors=COL_SPINE,
+        labelcolor=COL_TICK,
+        labelsize=6.8,
+        pad=3.0,
+    )
+    ax.tick_params(axis="y", length=0, pad=4.0, labelsize=6.8)
+    for tick_txt, c_txt in zip(ax.get_yticklabels(), y_label_colors):
+        tick_txt.set_color(c_txt)
+        tick_txt.set_fontweight("bold")
 
-    out_pdf = REPORTS_ROOT / "Figure_Supp_Fig3_Sprime_Null_11x7.pdf"
-    out_png = REPORTS_ROOT / "Figure_Supp_Fig3_Sprime_Null_11x7.png"
-    REPORTS_ROOT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_pdf, bbox_inches="tight")
-    fig.savefig(out_png, dpi=300, bbox_inches="tight")
+    ax.set_xlabel(
+        "Cellwise interaction, Iw \u00d7 100 (AUROC percentage points)",
+        fontsize=7.8,
+        fontweight="bold",
+        color=COL_INK,
+        labelpad=5.0,
+    )
+
+    # Compact frameless legend in the open lower-right area of Panel e
+    handles = [
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="None",
+            markerfacecolor=COL_GS_NAVY,
+            markeredgecolor=COL_INK,
+            markeredgewidth=0.85,
+            markersize=5.0,
+            label="Prespecified linked cells (5)",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            linestyle="None",
+            markerfacecolor=COL_GS_NAVY,
+            markeredgecolor="none",
+            alpha=0.60,
+            markersize=4.0,
+            label="Unlinked cells (49)",
+        ),
+        Line2D(
+            [0],
+            [0],
+            color=COL_NULL_SLATE,
+            linewidth=3.8,
+            alpha=0.38,
+            marker="|",
+            markersize=7.0,
+            markeredgecolor=COL_INK,
+            markeredgewidth=1.4,
+            label="Median and IQR",
+        ),
+    ]
+    leg = ax.legend(
+        handles=handles,
+        loc="lower right",
+        bbox_to_anchor=(0.995, 0.02),
+        frameon=False,
+        fontsize=6.7,
+        handlelength=1.4,
+        handletextpad=0.45,
+        labelspacing=0.32,
+        borderpad=0.0,
+    )
+    for txt in leg.get_texts():
+        txt.set_color(COL_INK)
+
+
+def build_figure(out_path: Path = OUT_PATH) -> tuple[int, int]:
+    rows = load_cells()
+    verify_against_table_s7(rows)
+
+    fig = plt.figure(figsize=(FIG_W_IN, FIG_H_IN), dpi=DPI, facecolor="white")
+
+    # Full-canvas axes in top-down inches [0..7.20] x [0..8.35] for panel letters & titles
+    ax_bg = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="white")
+    ax_bg.set_xlim(0.0, FIG_W_IN)
+    ax_bg.set_ylim(FIG_H_IN, 0.0)
+    ax_bg.axis("off")
+
+    def in_rect(x0: float, y_top: float, w: float, h: float) -> list[float]:
+        return [
+            x0 / FIG_W_IN,
+            (FIG_H_IN - (y_top + h)) / FIG_H_IN,
+            w / FIG_W_IN,
+            h / FIG_H_IN,
+        ]
+
+    # Geometry for 2x2 heatmaps (a, b on Row 1; c, d on Row 2)
+    hm_w = 2.74
+    hm_h = 1.92
+    x_col1 = 0.88
+    x_col2 = 4.24
+
+    y_row1_title = 0.22
+    y_row1_hm = 0.72
+
+    y_row2_title = 2.86
+    y_row2_hm = 3.36
+
+    # Panel letters & sentence-case titles for a-d
+    panel_headers = [
+        ("a", 0.14, x_col1, y_row1_title, "G vs S (n = 1,000)"),
+        ("b", 3.84, x_col2, y_row1_title, "G vs S (n = 30,161)"),
+        ("c", 0.14, x_col1, y_row2_title, "Same-family S\u2032 null (n = 1,000)"),
+        ("d", 3.84, x_col2, y_row2_title, "Same-family S\u2032 null (n = 30,161)"),
+    ]
+    for letter, lx, tx, ty, title in panel_headers:
+        ax_bg.text(
+            lx,
+            ty,
+            letter,
+            ha="left",
+            va="center",
+            fontsize=9.8,
+            fontweight="bold",
+            color=COL_INK,
+        )
+        ax_bg.text(
+            tx,
+            ty,
+            title,
+            ha="left",
+            va="center",
+            fontsize=8.3,
+            fontweight="bold",
+            color=COL_INK,
+        )
+
+    rows_1000 = [r for r in rows if int(r["n_patients"]) == 1000]
+    rows_30161 = [r for r in rows if int(r["n_patients"]) == 30161]
+
+    ax_a = fig.add_axes(in_rect(x_col1, y_row1_hm, hm_w, hm_h))
+    draw_heatmap_panel(ax_a, rows_1000, "iw_x100", "iw_sig95", show_group_labels=True)
+
+    ax_b = fig.add_axes(in_rect(x_col2, y_row1_hm, hm_w, hm_h))
+    draw_heatmap_panel(ax_b, rows_30161, "iw_x100", "iw_sig95", show_group_labels=False)
+
+    ax_c = fig.add_axes(in_rect(x_col1, y_row2_hm, hm_w, hm_h))
+    draw_heatmap_panel(ax_c, rows_1000, "iw_sprime_x100", "iw_sprime_sig95", show_group_labels=True)
+
+    ax_d = fig.add_axes(in_rect(x_col2, y_row2_hm, hm_w, hm_h))
+    draw_heatmap_panel(ax_d, rows_30161, "iw_sprime_x100", "iw_sprime_sig95", show_group_labels=False)
+
+    # Shared horizontal diverging colourbar beneath panels c & d
+    cb_w = 3.30
+    cb_x = 0.5 * (x_col1 + x_col2 + hm_w) - 0.5 * cb_w
+    ax_cb = fig.add_axes(in_rect(cb_x, 5.44, cb_w, 0.11))
+    sm = plt.cm.ScalarMappable(cmap=GS_DIV_CMAP, norm=NORM_IW)
+    sm.set_array([])
+    cb = fig.colorbar(sm, cax=ax_cb, orientation="horizontal", ticks=[-4, -2, 0, 2, 4])
+    cb.ax.set_xticklabels(
+        ["\u22124 (shifts toward S)", "\u22122", "0", "+2", "+4 (shifts toward comparator)"],
+        fontsize=6.8,
+        color=COL_TICK,
+    )
+    cb.ax.tick_params(length=2.8, width=0.75, colors=COL_SPINE, pad=2.5)
+    cb.outline.set_linewidth(0.75)
+    cb.outline.set_edgecolor(COL_SPINE)
+    cb.set_label(
+        "Cellwise interaction, Iw \u00d7 100 (AUROC percentage points)",
+        fontsize=7.5,
+        fontweight="bold",
+        color=COL_INK,
+        labelpad=3.0,
+    )
+
+    # Panel e header & dispersion strip plot across all 4 budgets
+    y_e_title = 6.12
+    ax_bg.text(
+        0.14,
+        y_e_title,
+        "e",
+        ha="left",
+        va="center",
+        fontsize=9.8,
+        fontweight="bold",
+        color=COL_INK,
+    )
+    ax_bg.text(
+        x_col1,
+        y_e_title,
+        "Cellwise dispersion across all four budgets (54 evaluable cells per budget)",
+        ha="left",
+        va="center",
+        fontsize=8.3,
+        fontweight="bold",
+        color=COL_INK,
+    )
+
+    ax_e = fig.add_axes(in_rect(1.38, 6.32, 5.14, 1.56))
+    draw_dispersion_panel(ax_e, rows)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=DPI, facecolor="white")
     plt.close(fig)
-    return out_pdf, out_png
 
-
-def build_combined_figure_pack() -> Path:
-    pdf_list = [
-        REPORTS_ROOT / "Figure_Fig3_What_G_and_S_Bring_ABCDEF.pdf",
-        REPORTS_ROOT / "Figure_Supp_Fig3_Sprime_Null_11x7.pdf",
-        REPORTS_ROOT / "Figure_Core_GS_Complementarity_ADE.pdf",
-        REPORTS_ROOT / "Figure_Supp_PanelD_dW1_vs_Iw_Views.pdf",
-        REPORTS_ROOT / "Figure_Supp_Task4_G_VoltageHead.pdf",
-        REPORTS_ROOT / "Figure_Supp_EchoNext_DE_and_G150_Bridge.pdf",
-    ]
-    for p in pdf_list:
-        if not p.exists():
-            raise FileNotFoundError(f"Missing standalone figure PDF for merge: {p}")
-
-    out_atlas = REPORTS_ROOT / "GS_ECG_combined_figures_atlas.pdf"
-    cmd = ["pdfunite", *[str(p) for p in pdf_list], str(out_atlas)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(f"pdfunite failed (code={res.returncode}): {res.stderr}")
-    return out_atlas
+    w_px, h_px = read_png_dimensions(out_path)
+    assert (w_px, h_px) == (TARGET_W_PX, TARGET_H_PX), (
+        f"Output PNG size mismatch: expected ({TARGET_W_PX}, {TARGET_H_PX}), got ({w_px}, {h_px})"
+    )
+    assert h_px <= int(round(8.5 * DPI)), f"Figure height exceeds 8.5 in: {h_px / DPI:.2f} in"
+    return w_px, h_px
 
 
 def main() -> None:
-    assert_test_seal()
-
-    df_cells = pd.read_csv(WHAT_DIR / "concept_matrix_11x7_all_budgets_cells.csv")
-    df_block_sum = pd.read_csv(WHAT_DIR / "concept_matrix_11x7_block_contrast_summary.csv")
-    df_block_boot = pd.read_csv(WHAT_DIR / "concept_matrix_11x7_block_bootstrap_draws.csv")
-    df_t4 = pd.read_csv(WHAT_DIR / "voltage_restoration_lvwt_gap_closure.csv")
-    df_e_mac = pd.read_csv(WHAT_DIR / "rank_overlap_macro_spearman.csv")
-    df_e_pl = pd.read_csv(WHAT_DIR / "mimic_iv_ext_shd_rank_overlap_per_finding.csv")
-
-    assert len(df_cells) == 308, f"Expected 308 cell rows, got {len(df_cells)}"
-    assert len(df_block_sum) == 16, f"Expected 16 block summary rows, got {len(df_block_sum)}"
-    assert len(df_block_boot) == 8000, f"Expected 8000 bootstrap rows, got {len(df_block_boot)}"
-    assert len(df_t4) == 6, f"Expected 6 Task 4 rows, got {len(df_t4)}"
-
-    fig3_pdf, _ = render_fig3_abcdefgh(df_cells, df_block_sum, df_block_boot, df_t4, df_e_mac, df_e_pl)
-    print(f"[Step8] Rendered 8-panel Fig. 3 A-H: {fig3_pdf} ({fig3_pdf.stat().st_size / 1024:.1f} KB)", flush=True)
-
-    supp_pdf, _ = render_supp_sprime_null(df_cells)
-    print(f"[Step8] Rendered 4-budget Supp S'-null 11x7: {supp_pdf} ({supp_pdf.stat().st_size / 1024:.1f} KB)", flush=True)
-
-    atlas_pdf = build_combined_figure_pack()
-    print(f"[Step8] Rebuilt 6-page vector Figure Atlas PDF: {atlas_pdf} ({atlas_pdf.stat().st_size / 1024:.1f} KB)", flush=True)
-
-    assert_test_seal()
-    print("[Step8] TEST SEAL VERIFIED.", flush=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT_PATH)
+    args = parser.parse_args()
+    w_px, h_px = build_figure(args.out)
+    print(f"All assertions passed. Wrote {args.out} ({w_px} x {h_px} px; {w_px / DPI:.2f} x {h_px / DPI:.2f} in).")
 
 
 if __name__ == "__main__":

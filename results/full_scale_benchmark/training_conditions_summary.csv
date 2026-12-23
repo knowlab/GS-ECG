@@ -1,12 +1,12 @@
 model,train_subset,loss,weighting,ranking_weight,ema_decay,waveform_norm,hp_search,selection
-DGRNet,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore (sample_zscore=false),fixed_v5_final,val_balanced_score
-ABL-dil,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore (sample_zscore=false),"n16_options={width:192, dilations:[1,1,1,1]}",val_balanced_score
-ABL-norm,T_expert (100%),unweighted_bce,none,0.0,0.995,T_expert_zscore + sample_zscore=true (whole record),single_factor_ablation,val_balanced_score
-ABL-rank,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore (sample_zscore=false),single_factor_ablation,val_balanced_score
-ECGFounder-Frozen,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.0,T_expert_zscore + sample_zscore=true,fixed_v5_final,val_balanced_score
-ECGFounder-FT,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore + sample_zscore=true,"seed2026 lr in {3e-6,1e-5,3e-5,1e-4} x ema in {0,0.995} -> selected lr=0.0001, ema=0.995",val_balanced_score
-Net1D-RandomInit,T_expert (100%),bce + 0.1*pairwise_rank,none,0.1,0.995,T_expert_zscore + sample_zscore=true,"seed2026 independent search lr in {1e-4,3e-4,1e-3} x ema in {0,0.995} -> selected lr=0.001, ema=0.995",val_balanced_score
-GS_ECG / DGRNet_x2,T_fusion (100%),patient_weighted_bce_cal + grid_alpha,patient_equal,0.0,inherited,inherited,cal_grid + 3 R3.1 variants,T_fusion_only
-Tabular-LR / Tabular-XGBoost,"T_expert (100%, train_subsample_frac=1.0; differs from v5 0.9/full-train)",logistic / binary:logistic,balanced / scale_pos_weight,0.0,none,tabular_only (6 features),fixed_hyperparameters,fixed
-TabularMLP,"T_expert (100%, tabular_only_reader)",weighted_bce (pos_weight clipped 1-100),T_expert pos_weight,0.0,0.0,tabular_only (6 features),fixed_YAML,val_balanced_score
-CNN1D / CRNN / Transformer / EchoNext-Mini,T_expert (100%),weighted_bce (pos_weight clipped 1-100),T_expert pos_weight,0.0,0.0,T_expert_zscore (+sample_zscore for EchoNext-Mini),fixed_YAML,val_balanced_score
+DGRNet,D_expert (100%),unweighted_bce,none,0.0,0.995,leadwise D_expert z-score (absolute amplitude preserved),"fixed locked setting (backbone lr=5e-4, task lr=3e-4, bs=128, patience=10)",val_balanced_score
+DGRNet without dilation (d_r=1),D_expert (100%),unweighted_bce,none,0.0,0.995,leadwise D_expert z-score (absolute amplitude preserved),"fixed architectural control (width=192, dilations=[1,1,1,1])",val_balanced_score
+DGRNet + within-record z-scoring,D_expert (100%),unweighted_bce,none,0.0,0.995,leadwise D_expert z-score + within-record z-score,single-factor modification of DGRNet,val_balanced_score
+DGRNet + ranking loss,D_expert (100%),unweighted_bce + 0.1*pairwise_rank,none,0.1,0.995,leadwise D_expert z-score (absolute amplitude preserved),single-factor modification of DGRNet,val_balanced_score
+ECGFounder-Frozen,D_expert (100%),unweighted_bce + 0.1*pairwise_rank,none,0.1,0.0,leadwise D_expert z-score + within-record z-score,"fixed locked setting (task lr=3e-4 [5e-4 on EchoNext], bs=128, patience=10)",val_balanced_score
+ECGFounder-FT,D_expert (100%),unweighted_bce + 0.1*pairwise_rank,none,0.1,0.995,leadwise D_expert z-score + within-record z-score,"seed2026 grid lr in {3e-6,1e-5,3e-5,1e-4} x ema in {0,0.995} -> selected lr=1e-4, ema=0.995",val_balanced_score
+Randomly initialized ECGFounder,D_expert (100%),unweighted_bce + 0.1*pairwise_rank,none,0.1,0.995,leadwise D_expert z-score + within-record z-score,"seed2026 independent grid lr in {1e-4,3e-4,1e-3} x ema in {0,0.995} -> selected lr=1e-3, ema=0.995",val_balanced_score
+G+S fusion / DGRNet_x2,D_fusion (100%),patient_weighted_bce_cal + penalized_grid_alpha,patient_equal,0.0,inherited,inherited from base predictors,"alpha_j in {0,0.1,...,1.0} + 3 combination-rule checks",D_fusion_only
+Logistic regression / XGBoost,D_expert (100%),logistic / binary:logistic,balanced / scale_pos_weight,0.0,none,tabular_only (6 MIMIC / 7 EchoNext features),fixed library defaults (no grid search),fixed_fit
+Multilayer perceptron,D_expert (100%),pos_weighted_bce (clipped 1-100),D_expert pos_weight,0.0,0.0,tabular_only (6 MIMIC / 7 EchoNext features),"fixed reference setting (no grid search; lr=1e-3, bs=512, max_epochs=100, patience=4)",val_balanced_score
+CNN1D / CRNN / Transformer / EchoNext-Mini Model (retrained),D_expert (100%),pos_weighted_bce (clipped 1-100),D_expert pos_weight,0.0,0.0,leadwise D_expert z-score (+ within-record z-score for EchoNext-Mini Model),"fixed reference setting (no grid search; lr=1e-3 / 5e-4 / 3e-4 / 5e-5, bs=128 [256 for EchoNext-Mini Model], max_epochs=100, patience=4)",val_balanced_score
